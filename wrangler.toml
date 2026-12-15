@@ -1,0 +1,29 @@
+name = "admin"
+main = "worker.js"
+compatibility_date = "2026-12-11"
+
+# Static files (index.html, dashboard.html, icons, manifest) are served from ./public.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Secrets (never put these in this file). Run once each:
+#   npx wrangler secret put SESSION_SECRET      (random string, 32+ chars)
+#   npx wrangler secret put FOUNDER_PASSCODE    (8-12 digits)
+#   npx wrangler secret put VEDA_MASTER_KEY     (64-char hex, same as Render & vedaflow.me)
+#   npx wrangler secret put VEDA_INDEX_KEY      (64-char hex, same as Render & vedaflow.me)
+#   npx wrangler secret put PROXY_SECRET        (32+ chars, same value as PROXY_SECRET in the backend .env)
+# Optional:
+#   npx wrangler secret put FOUNDER_PASSWORD
+# [vars]
+# FOUNDER_EMAIL = "you@gmail.com"
+# BACKEND_URL = "https://your-node-backend.example.com"
+
+# Persistent brute-force lockout (per client IP)
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]

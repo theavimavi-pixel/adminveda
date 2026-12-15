@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>VedaFlow Founder Login — Restricted Vault</title>
+  <meta name="theme-color" content="#070912">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VedaFlow Admin">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-canvas: #060810;
+      --bg-card: rgba(12, 16, 28, 0.84);
+      --bg-soft: rgba(24, 31, 52, 0.72);
+      --bg-slot: rgba(9, 13, 24, 0.92);
+      --ink-main: #F8FAFC;
+      --ink-muted: #9AA7C0;
+      --neon-blue: #4F8CFF;
+      --neon-cyan: #22D3EE;
+      --neon-violet: #A855F7;
+      --neon-emerald: #34D399;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --card-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.82), 0 0 42px -12px rgba(79, 140, 255, 0.24);
+      --grid-line: rgba(148, 163, 184, 0.055);
+    }
+
+    body.light-mode {
+      --bg-canvas: #F4F7FC;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-soft: rgba(241, 245, 252, 0.95);
+      --bg-slot: #FFFFFF;
+      --ink-main: #0F172A;
+      --ink-muted: #52607A;
+      --neon-blue: #2563EB;
+      --neon-cyan: #0891B2;
+      --neon-violet: #7C3AED;
+      --neon-emerald: #059669;
+      --border-soft: rgba(15, 23, 42, 0.10);
+      --card-shadow: 0 24px 60px -14px rgba(37, 99, 235, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+      --grid-line: rgba(37, 99, 235, 0.055);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.012em;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Google Studio Neon ambient grid & aurora orbs */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%);
+      z-index: 0;
+    }
+
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(88px);
+      opacity: 0.42;
+      animation: orbFloat 11s ease-in-out infinite alternate;
+    }
+    body.light-mode .aurora-orb { opacity: 0.20; }
+    .orb-1 {
+      width: 380px; height: 380px;
+      top: -90px; left: 12%;
+      background: radial-gradient(circle, #4F8CFF, transparent 70%);
+    }
+    .orb-2 {
+      width: 360px; height: 360px;
+      bottom: -100px; right: 10%;
+      background: radial-gradient(circle, #A855F7, transparent 70%);
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 280px; height: 280px;
+      top: 42%; left: 52%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #22D3EE, transparent 70%);
+      opacity: 0.24;
+      animation-delay: -7s;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(24px, -18px, 0) scale(1.08); }
+    }
+
+    /* Animated Neon Rim Wrappeer */
+    .neon-shell {
+      position: relative;
+      z-index: 1;
+      padding: 1.5px;
+      border-radius: 28px;
+      background: linear-gradient(125deg, rgba(79, 140, 255, 0.72), rgba(168, 85, 247, 0.65), rgba(34, 211, 238, 0.75), rgba(79, 140, 255, 0.72));
+      background-size: 260% 260%;
+      animation: neonShift 7s ease infinite, cardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--card-shadow);
+    }
+    body.light-mode .neon-shell {
+      background: linear-gradient(125deg, rgba(37, 99, 235, 0.45), rgba(124, 58, 237, 0.40), rgba(8, 145, 178, 0.45));
+      background-size: 260% 260%;
+    }
+    @keyframes neonShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .vault-card {
+      background: var(--bg-card);
+      border-radius: 26.5px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .soft-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-main);
+    }
+
+    /* Neon Purple Lotus Brand Emblem */
+    .vf-crest {
+      background: #070912;
+      border: 1.5px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.52), 0 0 12px rgba(217, 70, 239, 0.32);
+      overflow: hidden;
+    }
+    html, body {
+      min-height: 100dvh;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    @media all and (display-mode: standalone) {
+      body { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+      #loginInstallBtn { display: none !important; }
+    }
+
+    .neon-title {
+      color: #F8FAFC;
+      text-shadow: 0 0 26px rgba(56, 189, 248, 0.35);
+      letter-spacing: -0.03em;
+    }
+    body.light-mode .neon-title {
+      color: #0F172A;
+      text-shadow: none;
+    }
+
+    /* Electric Neon Fingerprint Button */
+    .bio-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(110deg, #1D4ED8 0%, #6D28D9 52%, #0891B2 100%);
+      background-size: 200% 200%;
+      box-shadow: 0 10px 30px -8px rgba(79, 140, 255, 0.60), 0 0 18px -4px rgba(34, 211, 238, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.22s ease, background-position 0.4s ease;
+    }
+    .bio-btn:hover:not(:disabled) {
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px -8px rgba(168, 85, 247, 0.62), 0 0 24px -2px rgba(34, 211, 238, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .bio-btn:active:not(:disabled) { transform: scale(0.985); }
+
+    .bio-btn.is-scanning .bio-icon-wrap {
+      animation: bioPulse 1.15s infinite ease-in-out;
+    }
+    @keyframes bioPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+    }
+
+    /* 9-Digit Neon PIN Grid */
+    .pin-grid {
+      position: relative;
+      cursor: text;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pin-hidden-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      z-index: 10;
+      cursor: text;
+      font-size: 16px;
+    }
+    .pin-slot {
+      height: 46px;
+      background: var(--bg-slot);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      transition: border-color 0.15s ease, box-shadow 0.16s ease, transform 0.14s ease;
+      user-select: none;
+    }
+    .pin-slot.is-active {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22), 0 0 14px rgba(79, 140, 255, 0.28);
+      transform: translateY(-1.5px);
+    }
+    .pin-slot.is-filled {
+      border-color: rgba(168, 85, 247, 0.55);
+      box-shadow: inset 0 0 12px rgba(79, 140, 255, 0.12);
+    }
+    .pin-dot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22D3EE, #A855F7);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.75);
+      animation: dotPop 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    body.light-mode .pin-dot {
+      background: linear-gradient(135deg, #2563EB, #7C3AED);
+      box-shadow: none;
+    }
+    @keyframes dotPop {
+      from { transform: scale(0.35); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .shake-error { animation: shakeX 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes shakeX {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-5px); }
+      40%, 60% { transform: translateX(5px); }
+    }
+
+    .submit-btn {
+      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(226,232,240,0.96) 100%);
+      color: #060810;
+      box-shadow: 0 6px 20px -6px rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.18s ease;
+    }
+    body.light-mode .submit-btn {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+    }
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px -6px rgba(34, 211, 238, 0.38);
+    }
+    .submit-btn:active:not(:disabled) { transform: scale(0.985); }
+
+    .hairline-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .hairline-divider::before,
+    .hairline-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(79, 140, 255, 0.32), transparent);
+    }
+
+    .error-banner {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #FDA4AF;
+    }
+    body.light-mode .error-banner {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.24);
+      color: #B91C1C;
+    }
+
+    .theme-btn { transition: transform 0.15s ease, border-color 0.2s ease; }
+    .theme-btn:hover { transform: scale(1.06); border-color: var(--neon-cyan); }
+    .theme-btn:active { transform: scale(0.94); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased">
+  <!-- Ambient Studio Neon Aurora -->
+  <div class="aurora-layer" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <div class="neon-shell max-w-[440px] w-full">
+    <div class="vault-card p-6 sm:p-8 space-y-6">
+      <!-- Top Utility Bar -->
+      <div class="flex items-center justify-between">
+        <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full soft-pill" style="color: var(--neon-cyan);">
+          <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--neon-cyan); box-shadow: 0 0 8px var(--neon-cyan);"></span>
+          <span>Owner Vault</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="loginInstallBtn" type="button" class="hidden px-2.5 h-9 rounded-xl soft-pill text-[11px] font-bold flex items-center gap-1.5" style="color: #D8B4FE; border-color: rgba(168, 85, 247, 0.48);"><span>Install App</span></button>
+          <button id="loginThemeBtn" type="button" aria-label="Toggle Dark/Light Theme" title="Toggle Dark/Light Theme" class="theme-btn w-9 h-9 rounded-xl soft-pill flex items-center justify-center"></button>
+        </div>
+      </div>
+
+      <!-- Brand Identity Header -->
+      <div class="text-center space-y-3">
+        <div class="relative w-16 h-16 mx-auto">
+          <div class="vf-crest w-16 h-16 rounded-[20px] flex items-center justify-center">
+            <img src="/icons/logo-brand.png" alt="VedaFlow Admin" class="w-full h-full object-cover" />
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center" style="background: #10B981; border-color: var(--bg-canvas); box-shadow: 0 0 10px rgba(16,185,129,0.7);" title="Hardware Protected">
+            <svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <div class="space-y-1">
+          <h1 class="neon-title text-[24px] font-bold leading-tight">VedaFlow Founder</h1>
+          <p class="text-[13px] font-medium" style="color: var(--ink-muted);">
+            Unlock with Fingerprint or 9-digit passcode
+          </p>
+        </div>
+      </div>
+
+      <!-- Auto-Lock Banner -->
+      <div id="autoLockNotice" class="hidden px-3.5 py-2.5 rounded-xl soft-pill flex items-center justify-center gap-2 text-xs font-semibold" style="color: var(--neon-cyan); border-color: rgba(34,211,238,0.35);">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>App Auto-Locked — Tap Fingerprint to Unlock</span>
+      </div>
+
+      <!-- Primary Biometric Fingerprint Unlock -->
+      <div id="fingerprintUnlockWrap" class="space-y-2.5">
+        <button id="unlockFingerprintBtn" type="button" class="bio-btn w-full p-3.5 rounded-2xl text-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="bio-icon-wrap w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+              </svg>
+            </div>
+            <div class="text-left min-w-0">
+              <div id="fingerprintBtnText" class="text-[14px] font-semibold leading-tight">Fingerprint Unlock</div>
+              <div id="fingerprintSubText" class="text-[11.5px] opacity-85 leading-tight mt-0.5 truncate">Hardware biometric sensor</div>
+            </div>
+          </div>
+          <span id="fingerprintStatusPill" class="text-[10.5px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg shrink-0" style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.22);">
+            1-Tap
+          </span>
+        </button>
+      </div>
+
+      <div class="hairline-divider">Or 9-Digit Passcode</div>
+
+      <!-- 9-Digit Segmented Neon Passcode Form -->
+      <form id="founderLoginForm" class="space-y-4" novalidate>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <label for="founderPassInput" class="text-xs font-semibold" style="color: var(--ink-muted);">9-Digit Founder Passcode</label>
+            <button id="togglePassVisBtn" type="button" class="text-[11.5px] font-semibold transition hover:opacity-80" style="color: var(--neon-cyan);">Show</button>
+          </div>
+
+          <div id="pinGridWrap" class="pin-grid">
+            <input id="founderPassInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off" aria-label="9-Digit Founder Passcode" class="pin-hidden-input" />
+            <div class="pin-slot" data-slot="0"></div>
+            <div class="pin-slot" data-slot="1"></div>
+            <div class="pin-slot" data-slot="2"></div>
+            <div class="pin-slot" data-slot="3"></div>
+            <div class="pin-slot" data-slot="4"></div>
+            <div class="pin-slot" data-slot="5"></div>
+            <div class="pin-slot" data-slot="6"></div>
+            <div class="pin-slot" data-slot="7"></div>
+            <div class="pin-slot" data-slot="8"></div>
+          </div>
+
+          <div id="loginErrorMsg" class="hidden error-banner rounded-xl px-3 py-2 text-xs font-medium text-center mt-2"></div>
+        </div>
+
+        <button id="unlockPassBtn" type="submit" class="submit-btn w-full py-3.5 rounded-xl text-[13.5px] font-semibold flex items-center justify-center gap-2">
+          <span>Verify &amp; Open Founder App</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </form>
+
+      <!-- Minimal Footer -->
+      <div class="pt-0.5 text-center text-[11px] font-medium tracking-wide" style="color: var(--ink-muted); opacity: 0.7;">
+        &copy; VedaFlow
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const FOUNDER_PASSCODE_LENGTH = 9;
+  const BIO_STORAGE_KEY = "vf_founder_bio_enrolled_v2";
+  const BIO_CRED_KEY = "vf_founder_bio_cred_id_v2";
+  const BIO_TOKEN_KEY = "vf_founder_bio_token_v2";
+  const THEME_KEY = "vf_founder_theme";
+  let failedAttempts = 0;
+  let showDigits = false;
+
+  const passInput = document.getElementById("founderPassInput");
+  const pinGridWrap = document.getElementById("pinGridWrap");
+  const pinSlots = Array.from(document.querySelectorAll(".pin-slot"));
+
+  function base64UrlToBuffer(b64url) {
+    const pad = "=".repeat((4 - (b64url.length % 4)) % 4);
+    const b64 = (b64url + pad).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function bufferToBase64Url(buf) {
+    const bytes = new Uint8Array(buf);
+    let str = "";
+    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function isBioEnrolled() {
+    try {
+      const enrolled = localStorage.getItem(BIO_STORAGE_KEY) === "1";
+      const credId = localStorage.getItem(BIO_CRED_KEY) || "";
+      return enrolled && credId.length > 10 && !credId.startsWith("bio_");
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncFingerprintButtonState() {
+    const enrolled = isBioEnrolled();
+    const sub = document.getElementById("fingerprintSubText");
+    const pill = document.getElementById("fingerprintStatusPill");
+    if (enrolled) {
+      sub.textContent = "Touch sensor for instant unlock";
+      pill.textContent = "Ready";
+    } else {
+      sub.textContent = "Login with passcode to enroll";
+      pill.textContent = "Setup";
+    }
+  }
+
+  function renderPinSlots() {
+    const val = passInput.value.replace(/\D/g, "").slice(0, FOUNDER_PASSCODE_LENGTH);
+    if (passInput.value !== val) passInput.value = val;
+    const isFocused = document.activeElement === passInput;
+
+    pinSlots.forEach((slot, idx) => {
+      const ch = val[idx];
+      slot.classList.toggle("is-filled", Boolean(ch));
+      slot.classList.toggle("is-active", isFocused && idx === Math.min(val.length, FOUNDER_PASSCODE_LENGTH - 1));
+      if (ch) {
+        slot.innerHTML = showDigits ? ch : '<span class="pin-dot"></span>';
+      } else {
+        slot.innerHTML = "";
+      }
+    });
+  }
+
+  function triggerPinShake() {
+    pinGridWrap.classList.remove("shake-error");
+    void pinGridWrap.offsetWidth;
+    pinGridWrap.classList.add("shake-error");
+  }
+
+  passInput.addEventListener("input", renderPinSlots);
+  passInput.addEventListener("focus", renderPinSlots);
+  passInput.addEventListener("blur", renderPinSlots);
+  pinGridWrap.addEventListener("click", () => passInput.focus());
+
+  const MOON_ICON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SUN_ICON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+  function syncLoginThemeIcon() {
+    const isLight = document.body.classList.contains("light-mode");
+    const btn = document.getElementById("loginThemeBtn");
+    if (btn) btn.innerHTML = isLight ? MOON_ICON : SUN_ICON;
+  }
+
+  try {
+    if (localStorage.getItem(THEME_KEY) === "warm") document.body.classList.add("light-mode");
+  } catch (_) {}
+  syncLoginThemeIcon();
+  document.getElementById("loginThemeBtn").addEventListener("click", () => {
+    const isLight = document.body.classList.toggle("light-mode");
+    try { localStorage.setItem(THEME_KEY, isLight ? "warm" : "dark"); } catch (_) {}
+    syncLoginThemeIcon();
+  });
+
+  const isAutoLocked = new URLSearchParams(window.location.search).get("locked") === "1";
+  if (isAutoLocked) {
+    document.getElementById("autoLockNotice")?.classList.remove("hidden");
+  }
+
+  syncFingerprintButtonState();
+  renderPinSlots();
+
+  if (!isAutoLocked) {
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.authenticated) {
+          window.location.replace("./dashboard.html");
+        }
+      })
+      .catch(() => {});
+  }
+
+  document.getElementById("togglePassVisBtn").addEventListener("click", () => {
+    showDigits = !showDigits;
+    passInput.type = showDigits ? "text" : "password";
+    document.getElementById("togglePassVisBtn").textContent = showDigits ? "Hide" : "Show";
+    renderPinSlots();
+    passInput.focus();
+  });
+
+  document.getElementById("founderLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("loginErrorMsg");
+    const btn = document.getElementById("unlockPassBtn");
+    errEl.classList.add("hidden");
+
+    if (failedAttempts >= 5) {
+      errEl.textContent = "Too many failed attempts. Reload later or use Fingerprint.";
+      errEl.classList.remove("hidden");
+      triggerPinShake();
+      return;
+    }
+
+    const raw = passInput.value.trim();
+    if (!new RegExp(`^\\d{${FOUNDER_PASSCODE_LENGTH}}$`).test(raw)) {
+      errEl.textContent = `Enter all ${FOUNDER_PASSCODE_LENGTH} digits to unlock.`;
+      errEl.classList.remove("hidden");
+      triggerPinShake();
+      passInput.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.querySelector("span").textContent = "Verifying...";
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: raw }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.authenticated) {
+        window.location.replace("./dashboard.html");
+        return;
+      }
+      failedAttempts += 1;
+      errEl.textContent = res.status === 404 ? "Auth API not found (deploy worker.js + wrangler.toml)." : `${data.error || "Invalid founder passcode"} (${failedAttempts}/5 attempts).`;
+      errEl.classList.remove("hidden");
+      triggerPinShake();
+    } catch (_) {
+      errEl.textContent = "Server unreachable. Please try again.";
+      errEl.classList.remove("hidden");
+      triggerPinShake();
+    } finally {
+      btn.disabled = false;
+      btn.querySelector("span").textContent = "Verify & Open Founder App";
+    }
+  });
+
+  document.getElementById("unlockFingerprintBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("unlockFingerprintBtn");
+    const label = document.getElementById("fingerprintBtnText");
+    const errEl = document.getElementById("loginErrorMsg");
+    errEl.classList.add("hidden");
+
+    const savedCredId = (() => {
+      try { return localStorage.getItem(BIO_CRED_KEY) || ""; } catch (_) { return ""; }
+    })();
+    const savedBioToken = (() => {
+      try { return localStorage.getItem(BIO_TOKEN_KEY) || ""; } catch (_) { return ""; }
+    })();
+
+    if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
+      errEl.textContent = "Fingerprint sensor requires HTTPS (or localhost) and a WebAuthn-supported browser.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    if (!isBioEnrolled() || !savedCredId) {
+      errEl.textContent = "Fingerprint is device par abhi register nahi hai. Ek baar 9-digit passcode se login karke dashboard mein enroll karein.";
+      errEl.classList.remove("hidden");
+      passInput.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.classList.add("is-scanning");
+    label.textContent = "Scanning Fingerprint...";
+
+    try {
+      const chRes = await fetch("/api/auth/biometric/challenge", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          credentialId: savedCredId,
+          biometricToken: savedBioToken || undefined,
+        }),
+      });
+      const ch = await chRes.json().catch(() => ({}));
+      if (!chRes.ok || !ch.challenge || !ch.challengeId) {
+        throw new Error(ch.error || "Fingerprint challenge failed. Log in with passcode and re-enroll.");
+      }
+
+      const publicKey = {
+        challenge: base64UrlToBuffer(ch.challenge),
+        allowCredentials: [{ id: base64UrlToBuffer(savedCredId), type: "public-key", transports: ["internal"] }],
+        userVerification: "required",
+        timeout: 60000,
+      };
+      if (window.location.hostname) {
+        publicKey.rpId = window.location.hostname;
+      }
+
+      const assertion = await navigator.credentials.get({ publicKey });
+      if (
+        !assertion ||
+        !assertion.response ||
+        !assertion.response.signature ||
+        assertion.response.signature.byteLength === 0 ||
+        !assertion.response.authenticatorData ||
+        bufferToBase64Url(assertion.rawId) !== savedCredId
+      ) {
+        throw new Error("Invalid hardware fingerprint assertion.");
+      }
+
+      const verRes = await fetch("/api/auth/biometric/verify", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challengeId: ch.challengeId,
+          credentialId: bufferToBase64Url(assertion.rawId),
+          biometricToken: savedBioToken || undefined,
+          clientDataJSON: bufferToBase64Url(assertion.response.clientDataJSON),
+          authenticatorData: bufferToBase64Url(assertion.response.authenticatorData),
+          signature: bufferToBase64Url(assertion.response.signature),
+        }),
+      });
+      const verData = await verRes.json().catch(() => ({}));
+      if (!verRes.ok || !verData.authenticated) {
+        throw new Error(verData.error || "Fingerprint verification failed.");
+      }
+
+      window.location.replace("./dashboard.html");
+    } catch (err) {
+      btn.disabled = false;
+      btn.classList.remove("is-scanning");
+      label.textContent = "Fingerprint Unlock";
+      if (err && err.name === "NotAllowedError") {
+        errEl.textContent = "Fingerprint verification cancelled or timed out. Try again or use your 9-digit passcode.";
+      } else {
+        errEl.textContent = (err && err.message) ? err.message : "Fingerprint verification failed. Please try again.";
+      }
+      errEl.classList.remove("hidden");
+    }
+  });
+
+  let deferredAdminInstall = null;
+  const isAdminStandalone = () =>
+    window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
+  const isIosAdmin = () => /iPad|iPhone|iPod/.test(navigator.userAgent || "") && !window.MSStream;
+  const loginInstallBtn = document.getElementById("loginInstallBtn");
+
+  if (!isAdminStandalone() && loginInstallBtn) {
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredAdminInstall = e;
+      loginInstallBtn.classList.remove("hidden");
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredAdminInstall = null;
+      loginInstallBtn.classList.add("hidden");
+    });
+    if (isIosAdmin()) loginInstallBtn.classList.remove("hidden");
+    loginInstallBtn.addEventListener("click", async () => {
+      if (deferredAdminInstall) {
+        deferredAdminInstall.prompt();
+        await deferredAdminInstall.userChoice.catch(() => {});
+        deferredAdminInstall = null;
+        loginInstallBtn.classList.add("hidden");
+      } else {
+        alert("Install karne ke liye browser menu (Share / ⋮) se 'Add to Home Screen' ya 'Install App' chunein.");
+      }
+    });
+  }
+
+  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

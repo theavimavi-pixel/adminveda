@@ -1,0 +1,67 @@
+services:
+  - type: web
+    name: vedaflow-admin-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "false"
+      - key: VEDA_ACTIVE_KEY_ID
+        value: k1
+      - key: FOUNDER_PASSCODE
+        sync: false
+      - key: FOUNDER_EMAIL
+        sync: false
+      - key: FOUNDER_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: PROXY_SECRET
+        sync: false
+      - key: VEDAPACK_SECRET_KEY
+        sync: false
+      - key: VEDA_MASTER_KEY
+        sync: false
+      - key: VEDA_INDEX_KEY
+        sync: false
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false
+      - key: CF_R2_BUCKET
+        sync: false
+      - key: CF_KV_NAMESPACE_ID
+        sync: false
+      - key: CF_D1_DATABASE_ID
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_DRIVE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_REFRESH_TOKEN
+        sync: false
+      - key: VEDAFLOW_MAIN_API_URL
+        value: https://vedaflow.me/api/v1
+      - key: VEDAFLOW_ADMIN_API_KEY
+        sync: false
+      - key: CF_KV_WRITE_CAP
+        value: "500"
+      - key: OSS_AI_PROVIDER
+        value: auto
+      - key: CF_WORKERS_AI_MODEL
+        value: "@cf/qwen/qwen2.5-7b-instruct-fp8"
+      - key: OSS_AI_BASE_URL
+        sync: false
+      - key: OSS_AI_API_KEY
+        sync: false
+      - key: OSS_AI_MODEL
+        sync: false

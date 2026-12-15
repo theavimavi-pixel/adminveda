@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" href="/icons/favicon.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="referrer" content="same-origin"><title>Book Vault</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:30rem;margin:2rem auto;padding:0 1rem}form{margin:2rem 0}input,button{display:block;margin:.5rem 0;font:inherit}</style>
+<h1>Book Vault</h1><p>Log in on the <a href="/">dashboard</a> first.</p>
+<form method="post" action="/api/bookvault/pack" enctype="multipart/form-data"><h2>Compress and encrypt</h2><input type="file" name="file" required><button>Download .vbk</button></form>
+<form method="post" action="/api/bookvault/restore" enctype="multipart/form-data"><h2>Restore original</h2><input type="file" name="file" accept=".vbk" required><button>Download book</button></form>
+<form method="post" action="/api/bookvault/textcopy" enctype="multipart/form-data"><h2>Small search copy (OCR)</h2><p>May contain reading errors. Keep the original .vbk too.</p><input type="file" name="file" accept=".pdf,.docx,.txt,.md" required><button>Download .text.vbk</button></form>
+<p><a href="/api/bookvault/review">Review and approve books before pushing</a></p>

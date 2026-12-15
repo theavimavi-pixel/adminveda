@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>VedaFlow — Founder Command Center</title>
+  <meta name="theme-color" content="#070912" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VedaFlow Admin" />
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-page: #060810;
+      --bg-surface: rgba(12, 16, 28, 0.86);
+      --bg-soft: rgba(22, 30, 50, 0.72);
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --ink-main: #F8FAFC;
+      --ink-muted: #98A7C2;
+      --brand-primary: #2563EB;
+      --brand-ink: #38BDF8;
+      --brand-accent: #22D3EE;
+      --brand-violet: #A855F7;
+      --brand-gold: #FBBF24;
+      --grid-line: rgba(148, 163, 184, 0.045);
+    }
+    body.light-mode {
+      --bg-page: #F4F7FC;
+      --bg-surface: rgba(255, 255, 255, 0.92);
+      --bg-soft: #EEF3FA;
+      --border-soft: rgba(15, 23, 42, 0.10);
+      --ink-main: #0F172A;
+      --ink-muted: #52607A;
+      --brand-primary: #2563EB;
+      --brand-ink: #1D4ED8;
+      --brand-accent: #0891B2;
+      --brand-violet: #7C3AED;
+      --brand-gold: #B45309;
+      --grid-line: rgba(37, 99, 235, 0.045);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(680px circle at 10% 0%, rgba(79, 140, 255, 0.14), transparent 55%),
+        radial-gradient(560px circle at 92% 10%, rgba(168, 85, 247, 0.12), transparent 55%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: auto, auto, 42px 42px, 42px 42px;
+      color: var(--ink-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.011em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    body.light-mode {
+      background-image:
+        radial-gradient(640px circle at 10% 0%, rgba(37, 99, 235, 0.08), transparent 55%),
+        radial-gradient(520px circle at 92% 10%, rgba(124, 58, 237, 0.07), transparent 55%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    }
+    h1, h2, h3 { letter-spacing: -0.025em; }
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    body.light-mode .surface-card {
+      box-shadow: 0 10px 28px -12px rgba(37, 99, 235, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(79,140,255,0.7), rgba(168,85,247,0.7), rgba(34,211,238,0.7));
+      opacity: 0.7;
+    }
+    .soft-panel {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink-main);
+    }
+    .vf-crest {
+      background: #070912;
+      border: 1.5px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.48), 0 0 8px rgba(217, 70, 239, 0.28);
+      overflow: hidden;
+    }
+    html, body {
+      min-height: 100dvh;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    header.sticky {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    @media all and (display-mode: standalone) {
+      #dashInstallAppBtn, #sidebarInstallAppBtn { display: none !important; }
+    }
+    .neon-primary-btn {
+      background: linear-gradient(110deg, #1D4ED8 0%, #6D28D9 55%, #0891B2 100%);
+      background-size: 180% 180%;
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px -6px rgba(79, 140, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background-position 0.35s ease;
+    }
+    .neon-primary-btn:hover:not(:disabled) {
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -6px rgba(168, 85, 247, 0.55);
+    }
+    .neon-primary-btn:active:not(:disabled) { transform: scale(0.985); }
+    .nav-btn {
+      color: var(--ink-muted);
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover {
+      background-color: rgba(79, 140, 255, 0.10);
+      border-color: rgba(34, 211, 238, 0.32);
+      color: var(--ink-main);
+      transform: translateY(-1px);
+    }
+    .nav-btn.active {
+      background: linear-gradient(115deg, rgba(37, 99, 235, 0.92) 0%, rgba(124, 58, 237, 0.90) 60%, rgba(8, 145, 178, 0.92) 100%);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 4px 18px -4px rgba(79, 140, 255, 0.55);
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    body:not(.light-mode) .text-emerald-700,
+    body:not(.light-mode) .text-emerald-800 { color: #34D399 !important; }
+    body:not(.light-mode) .text-amber-700,
+    body:not(.light-mode) .text-amber-800 { color: #FBBF24 !important; }
+    body:not(.light-mode) .text-red-600,
+    body:not(.light-mode) .text-red-700,
+    body:not(.light-mode) .text-red-800 { color: #FB7185 !important; }
+    body:not(.light-mode) .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    body:not(.light-mode) .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    body:not(.light-mode) .bg-red-100 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+    input, select, textarea {
+      background-color: rgba(8, 12, 22, 0.90);
+      color: var(--ink-main);
+      border: 1px solid var(--border-soft);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    body.light-mode input,
+    body.light-mode select,
+    body.light-mode textarea {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    input::placeholder, textarea::placeholder { color: #7C8CA8; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand-accent) !important;
+      outline: none;
+      box-shadow: 0 0 0 2.5px rgba(34, 211, 238, 0.22);
+    }
+    code {
+      background: rgba(34, 211, 238, 0.12);
+      color: #67E8F9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+    body.light-mode code {
+      background: rgba(37, 99, 235, 0.10);
+      color: #1D4ED8;
+    }
+    pre {
+      background: rgba(7, 10, 19, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 290px;
+    }
+    body.light-mode pre {
+      background: #F8FAFC;
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    .neon-banner {
+      background: linear-gradient(120deg, rgba(37, 99, 235, 0.16) 0%, rgba(124, 58, 237, 0.15) 55%, rgba(6, 182, 212, 0.16) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      box-shadow: 0 0 28px -10px rgba(79, 140, 255, 0.4);
+    }
+    .toast-enter { animation: slideIn 0.2s ease-out; }
+    .tab-fade { animation: fadeUp 0.18s ease-out; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Smooth Toast Container -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-[95] space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== APP WORKSPACE (GOOGLE STUuDIO NEON COMMAND CENTER) ==================== -->
+  <div id="app-view" class="hidden flex-col lg:flex-row min-h-screen">
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 surface-card border-b sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="vf-crest w-9 h-9 rounded-xl flex items-center justify-center shrink-0"><img src="/icons/logo-brand.png" alt="VedaFlow Admin" class="w-full h-full object-cover" /></div>
+        <div>
+          <div class="font-bold text-sm leading-tight">VedaFlow</div>
+          <div id="mobileViewSubtitle" class="text-[11px]" style="color: var(--ink-muted);">Founder Command Center</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobileThemeBtn" type="button" aria-label="Toggle Dark/Light Theme" class="p-2 rounded-lg soft-panel flex items-center justify-center"></button>
+        <button id="mobileMenuBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">Menu</button>
+      </div>
+    </header>
+
+    <!-- Full-Screen Mobile Menu Page & Sticky Desktop Sidebar -->
+    <aside id="sidebar" class="hidden fixed inset-0 z-50 flex-col surface-card overflow-y-auto lg:static lg:flex lg:w-72 shrink-0 lg:border-r lg:sticky lg:top-0 lg:h-screen lg:z-20">
+      <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-soft);">
+        <div class="flex items-center gap-2.5">
+          <div class="vf-crest w-10 h-10 rounded-xl flex items-center justify-center shrink-0"><img src="/icons/logo-brand.png" alt="VedaFlow Admin" class="w-full h-full object-cover" /></div>
+          <div>
+            <div class="font-bold text-base leading-tight">VedaFlow</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--brand-accent);">Studio Vault</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="desktopThemeBtn" type="button" aria-label="Toggle Dark/Light Theme" class="p-2 rounded-lg soft-panel flex items-center justify-center"></button>
+          <button id="closeMenuBtn" type="button" aria-label="Close Menu" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-bold soft-panel">&#10005; Close</button>
+        </div>
+      </div>
+
+      <nav id="navList" class="flex-1 overflow-y-auto p-3.5 space-y-4">
+        <div>
+          <div class="pb-2 px-1 text-[10.5px] font-bold uppercase tracking-widest" style="color: var(--brand-accent);">Scripture &amp; Edge Pipeline</div>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-tab="drive" class="nav-btn active soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>1. Drive Review &amp; Deity Studio</span>
+              <span class="badge-pill bg-emerald-100 text-emerald-800">Edge</span>
+            </button>
+            <button type="button" data-tab="agent" class="nav-btn soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>2. Matra &amp; OSS Agent + D1</span>
+              <span id="navD1BooksBadge" class="badge-pill bg-emerald-100 text-emerald-800">0</span>
+            </button>
+            <button type="button" data-tab="vault" class="nav-btn soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>3. VedaPack Vault &amp; Reader</span>
+              <span id="navVaultBadge" class="badge-pill bg-emerald-100 text-emerald-800">0</span>
+            </button>
+            <button type="button" data-tab="sync" class="nav-btn soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>4. Main App Health &amp; Sync</span>
+            </button>
+          </div>
+
+          <div class="pt-2 pb-1.5 px-1 text-[10.5px] font-bold uppercase tracking-widest" style="color: var(--brand-accent);">Operations &amp; Governance</div>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-tab="mail" class="nav-btn soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>5. Support &amp; Report Mail</span>
+              <span id="navMailBadge" class="badge-pill bg-amber-100 text-amber-800">0</span>
+            </button>
+            <button type="button" data-tab="drives" class="nav-btn soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>6. Shared Drive Replicas</span>
+              <span id="drives-count" class="badge-pill bg-sky-100 text-sky-800">0</span>
+            </button>
+            <button type="button" data-tab="audit" class="nav-btn soft-panel w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+              <span>7. Audit Trail &amp; CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="pb-2 px-1 text-[10.5px] font-bold uppercase tracking-widest" style="color: var(--brand-accent);">Device Security</div>
+          <div class="soft-panel rounded-xl p-3 text-xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span style="color: var(--ink-muted);">Fingerprint Sensor</span>
+              <span id="sidebarBioStatus" class="badge-pill bg-amber-100 text-amber-800">Not Set</span>
+            </div>
+            <button id="sidebarBioEnrollBtn" type="button" class="neon-primary-btn w-full py-2 rounded-lg text-xs font-semibold">
+              Setup Fingerprint
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="p-3.5 border-t space-y-2.5" style="border-color: var(--border-soft);">
+        <button id="sidebarInstallAppBtn" type="button" class="hidden w-full px-3 py-2.5 rounded-xl text-xs font-bold soft-panel flex items-center justify-center gap-2" style="color: #D8B4FE; border-color: rgba(168, 85, 247, 0.5);">
+          <img src="/icons/icon-192.png" alt="" class="w-4 h-4 rounded" /><span>Install Admin App</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="lockAppNowBtn" type="button" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold soft-panel flex items-center justify-center gap-1.5 border" style="border-color: rgba(34,211,238,0.35); color: var(--brand-accent);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Lock App</span>
+          </button>
+          <button id="logoutAppBtn" type="button" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5" style="background: linear-gradient(135deg, #DC2626 0%, #9F1239 100%);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 max-w-7xl mx-auto w-full">
+      <!-- Top Quick Action Bar -->
+      <div class="mb-5 pb-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" style="border-color: var(--border-soft);">
+        <div>
+          <h1 id="viewTitle" class="text-lg sm:text-xl font-bold">Drive Review, Matra/OSS/Master Agents &amp; Deity Studio</h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1.5">
+            <span id="google-status-pill" class="badge-pill bg-amber-100 text-amber-800">Checking Google...</span>
+            <span id="main-health-pill" class="badge-pill bg-amber-100 text-amber-800">Main App: ...</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="connectGoogleBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Connect Gmail &amp; Drive</button>
+          <button id="runDiagBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">Run System Diagnostic</button>
+          <a href="/api/audit/export.csv" target="_blank" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Export CSV</a>
+          <button id="dashInstallAppBtn" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-bold soft-panel" style="color: #D8B4FE; border-color: rgba(168, 85, 247, 0.5);">Install App</button>
+        </div>
+      </div>
+
+      <!-- First-Time-Only Fingerprint Enrollment Banner -->
+      <div id="firstTimeBioBanner" class="hidden mb-5 rounded-2xl p-4 neon-banner flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="vf-crest w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+            </svg>
+          </div>
+          <div class="text-xs">
+            <div class="font-bold text-sm">First-Time Setup: Enable Fingerprint Sensor Unlock</div>
+            <p class="mt-0.5 leading-relaxed" style="color: var(--ink-muted);">
+              Apni finger ek baar register karein. Save hone ke baad ye setup banner hide ho jayega aur agli baar aap seedha Fingerprint ya Founder Passcode dono se unlock kar payenge.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="dismissBioBannerBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Later</button>
+          <button id="enrollFingerprintBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">Scan &amp; Save Fingerprint</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+        <div class="surface-card kpi-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">Support Mails</div>
+          <div id="kpi-support" class="text-2xl font-bold mt-1" style="color: var(--brand-accent);">0</div>
+          <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Filtered Gmail Inbox</div>
+        </div>
+        <div class="surface-card kpi-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">Reports / Flags</div>
+          <div id="kpi-report" class="text-2xl font-bold mt-1" style="color: var(--brand-gold);">0</div>
+          <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Citation &amp; Bug Reports</div>
+        </div>
+        <div class="surface-card kpi-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">Books in Vault</div>
+          <div id="kpi-books" class="text-2xl font-bold mt-1" style="color: var(--brand-violet);">0</div>
+          <div class="text-xs mt-0.5 text-emerald-700 font-medium">Persistent VedaPack v2</div>
+        </div>
+        <div class="surface-card kpi-card rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ink-muted);">Avg Storage Saved</div>
+          <div id="kpi-savings" class="text-2xl font-bold mt-1 text-emerald-700">0%</div>
+          <div class="text-xs mt-0.5" style="color: var(--ink-muted);">100% Lossless Round-Trip</div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: SUPPORT & REPORT MAIL ==================== -->
+      <section id="tab-mail" class="tab-section tab-fade hidden space-y-4">
+        <div class="surface-card rounded-2xl p-4 flex flex-wrap items-center gap-2">
+          <button type="button" data-mail-cat="all" class="mail-cat-btn neon-primary-btn px-3 py-2 rounded-lg text-xs font-semibold">All Mails</button>
+          <button type="button" data-mail-cat="support" class="mail-cat-btn px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Support Only</button>
+          <button type="button" data-mail-cat="report" class="mail-cat-btn px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Reports Only</button>
+          <select id="tpl-select" class="px-3 py-2 rounded-lg text-xs sm:ml-auto min-w-[240px]"></select>
+        </div>
+        <div id="mail-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 2: DRIVE AUTO-SYNC & COMPRESSOR ==================== -->
+      <section id="tab-drive" class="tab-section tab-fade space-y-4">
+        <!-- Crisp 4-Step Daily Pipeline Guide -->
+        <div class="surface-card rounded-2xl p-3.5 sm:p-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="soft-panel rounded-xl p-2.5">
+              <div class="font-bold" style="color:var(--brand-accent);">Step 1 • Preview &amp; Read</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--ink-muted);">Drive या Upload से बिना R2/D1 लिखे टेक्स्ट पढ़ें।</div>
+            </div>
+            <div class="soft-panel rounded-xl p-2.5">
+              <div class="font-bold" style="color:var(--brand-accent);">Step 2 • Clean &amp; 4-Part</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--ink-muted);">₹0 Matra Fix, OSS भावार्थ व 👑 Master Agent (कॉपीराइट/अंक/4-Part)।</div>
+            </div>
+            <div class="soft-panel rounded-xl p-2.5">
+              <div class="font-bold" style="color:var(--brand-accent);">Step 3 • Double Approve</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--ink-muted);">जाँचकर चेकबॉक्स व पॉप-अप से Confirm करें।</div>
+            </div>
+            <div class="soft-panel rounded-xl p-2.5">
+              <div class="font-bold" style="color:var(--brand-accent);">Step 4 • Deity HD Photos</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--ink-muted);">ब्रह्मा, विष्णु, महादेव, माता व अन्य देवताओं की फोटो R2+D1 में रखें।</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold">VedaCipher v1 — Cloudflare Edge Pipeline (R2 + KV + D1)</h2>
+            <span id="edge-status-pill" class="badge-pill bg-amber-100 text-amber-800">Checking Edge...</span>
+          </div>
+          <div id="edge-status-detail" class="text-xs" style="color: var(--ink-muted);">Stateless Render → Cloudflare R2 (Encrypted Binary) + KV (Blind Index) + D1 (Catalog)</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="testVedaCipherBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">Test 0.0 KB Round-Trip</button>
+            <button id="refreshEdgeStatusBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold soft-panel">Refresh Edge Status</button>
+          </div>
+          <div id="edge-test-result" class="text-xs"></div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold">Google Drive Auto-Sync Scheduler (Duplicate-Safe)</h2>
+            <span id="sched-status" class="text-xs font-medium" style="color: var(--ink-muted);"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="sched-mins" type="number" value="15" min="1" max="1440" class="w-24 px-3 py-2 rounded-lg text-xs" />
+            <button type="button" data-sched="start" class="px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-emerald-700">Start Auto-Sync</button>
+            <button type="button" data-sched="stop" class="px-3.5 py-2 rounded-lg text-xs font-semibold soft-panel">Pause</button>
+            <button type="button" data-sched="run-now" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">Run Sync Now</button>
+          </div>
+        </div>
+
+        
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Share Card Deity Gallery (Google Drive / Upload &rarr; R2 10GB + D1 Mapping)</h2>
+              <p class="text-[11px] mt-0.5" style="color: var(--ink-muted);">
+                HD Bhagwan Photos Cloudflare R2 (10 GB Free + CDN Cache) mein save hoti hain aur unki auto-match mapping D1 (5M Reads/day) mein. Primary: ब्रह्मा, विष्णु, महादेव, माता।
+              </p>
+            </div>
+            <span id="deity-count-pill" class="badge-pill bg-emerald-100 text-emerald-800">0 Deities</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="soft-panel rounded-xl p-3 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="deity-preset-select" class="w-full px-3 py-2 rounded-lg text-xs">
+                  <option value="brahma">ब्रह्मा जी — Primary</option>
+                  <option value="vishnu">भगवान विष्णु — Primary</option>
+                  <option value="mahadev" selected>महादेव (शिव जी) — Primary</option>
+                  <option value="mata">माता रानी — Primary</option>
+                  <option value="ram">प्रभु श्री राम</option>
+                  <option value="ram-darbar">श्री राम दरबार</option>
+                  <option value="hanuman">श्री हनुमान जी</option>
+                  <option value="surya">सूर्य देव</option>
+                  <option value="krishna">श्री कृष्ण जी</option>
+                  <option value="ganesh">श्री गणेश जी</option>
+                  <option value="custom">+ Custom Deity</option>
+                </select>
+                <input id="deity-id-input" value="mahadev" placeholder="Deity slug (e.g. mahadev)" class="w-full px-3 py-2 rounded-lg text-xs" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="deity-name-hi" value="महादेव (शिव जी)" placeholder="Hindi Name" class="w-full px-3 py-2 rounded-lg text-xs" />
+                <input id="deity-name-en" value="Lord Mahadev / Shiva" placeholder="English Name" class="w-full px-3 py-2 rounded-lg text-xs" />
+              </div>
+              <input id="deity-keywords" placeholder="Auto-match keywords (comma separated)" class="w-full px-3 py-2 rounded-lg text-xs" />
+              <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input id="deity-primary-chk" type="checkbox" checked class="w-4 h-4 rounded" />
+                <span>Primary Deity (fallback jab kisi mantra mein specific naam na ho)</span>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <div class="space-y-1.5">
+                  <select id="deity-drive-file" class="w-full px-3 py-2 rounded-lg text-xs">
+                    <option value="">-- Drive se Photo Chunein --</option>
+                  </select>
+                  <button id="syncDeityFromDriveBtn" type="button" class="neon-primary-btn w-full py-2 rounded-lg text-xs font-semibold">
+                    Pull Drive Photo &rarr; R2+D1
+                  </button>
+                </div>
+                <div class="space-y-1.5">
+                  <input id="deity-upload-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full px-2.5 py-1.5 rounded-lg text-xs" />
+                  <button id="uploadDeityDirectBtn" type="button" class="w-full py-2 rounded-lg text-xs font-bold text-white bg-emerald-700">
+                    Upload Photo &rarr; R2+D1
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="soft-panel rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Live Synced Deity Photos</span>
+                <button id="refreshDeitiesBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel">Refresh</button>
+              </div>
+              <div id="deity-synced-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        
+        <!-- ==================== PRE-SYNC REVIEW, MATRA REPAIR & CONFIRMATION GATE ==================== -->
+        <div id="edgeReviewGate" class="hidden surface-card rounded-2xl p-4 sm:p-5 space-y-4 border-2" style="border-color: rgba(168, 85, 247, 0.55);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm sm:text-base font-bold">Pre-Sync Review &amp; Matra Repair Gate</h2>
+                <span class="badge-pill bg-amber-100 text-amber-800">अभी Cloudflare पर सेव नहीं हुआ है</span>
+                <span id="reviewMatraPill" class="badge-pill bg-emerald-100 text-emerald-800">Checking Matras...</span>
+              </div>
+              <p class="text-[11.5px] mt-1" style="color: var(--ink-muted);">
+                डेटा R2, D1 या KV में जाने से पहले नीचे हर श्लोक पढ़ें, टूटी मात्राएँ ठीक करें, और जब 100% संतुष्ट हों तभी <strong>Accept &amp; Push</strong> दबाएँ।
+              </p>
+            </div>
+            <button id="rejectEdgeDraftBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-bold soft-panel text-red-600">✕ Reject / Cancel</button>
+          </div>
+
+          <!-- Editable Metadata + Exact Cloudflare Write Plan -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="soft-panel rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--brand-accent);">Book Metadata (Editable Before Push)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="rev-title" placeholder="Book Title" class="w-full px-3 py-2 rounded-lg text-xs" />
+                <input id="rev-book-id" placeholder="book-id-slug" class="w-full px-3 py-2 rounded-lg text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="rev-language" value="sanskrit-hindi" placeholder="Language" class="w-full px-3 py-2 rounded-lg text-xs" />
+                <input id="rev-source-label" readonly class="w-full px-3 py-2 rounded-lg text-xs opacity-80" />
+              </div>
+            </div>
+
+            <div class="soft-panel rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--brand-accent);">क्या-क्या Cloudflare में जाएगा (Dry-Run Plan)</div>
+              <div id="rev-push-plan" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+              <div id="rev-matra-breakdown" class="text-[11px]" style="color: var(--ink-muted);"></div>
+            </div>
+          </div>
+
+          <!-- Instant ₹0 Matra + Open-Source Bhavarth Agent Action Bar (NO Gemini) -->
+          <div class="soft-panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="revAutoFixMatraBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">
+                ⚡ Instant Matra Fix (₹0 • No AI)
+              </button>
+              <select id="revOssTaskSelect" class="px-2.5 py-2 rounded-lg text-xs">
+                <option value="matra_and_bhavarth" selected>OSS: Matra + भावार्थ</option>
+                <option value="bhavarth_only">OSS: सिर्फ़ भावार्थ (Hindi+En)</option>
+                <option value="matra_only">OSS: सिर्फ़ Matra Check</option>
+              </select>
+              <button id="revOssAgentBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold soft-panel" style="border-color: rgba(168,85,247,0.55); color: #D8B4FE;">
+                🦙 Run Open-Source Agent (This Page)
+              </button>
+              <button id="revMasterAgentBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold text-white" style="background: linear-gradient(110deg, #9333EA 0%, #DB2777 55%, #EA580C 100%); box-shadow: 0 4px 18px -4px rgba(168,85,247,0.6);">
+                👑 Run Master Agent (4-Part Cross-Check)
+              </button>
+              <button id="revUndoMatraBtn" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-semibold soft-panel">
+                ↩ Undo
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+                <input id="revOnlyBrokenChk" type="checkbox" class="w-4 h-4 rounded" />
+                <span>सिर्फ़ टूटी मात्रा वाले</span>
+              </label>
+              <input id="revSearchShloka" type="search" placeholder="श्लोक खोजें..." class="px-3 py-1.5 rounded-lg text-xs w-40 sm:w-48" />
+            </div>
+          </div>
+
+          <!-- Before vs After Diff Summary (shown after Matra Repair runs) -->
+          <div id="revDiffBox" class="hidden soft-panel rounded-xl p-3 space-y-2 max-h-56 overflow-y-auto"></div>
+
+          <!-- Full Paginated Shloka Reader & Inline Editor -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+              <span id="revPageInfo" class="font-semibold" style="color: var(--ink-muted);"></span>
+              <div class="flex items-center gap-1.5">
+                <button id="revPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold soft-panel">&larr; Prev</button>
+                <button id="revNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold soft-panel">Next &rarr;</button>
+              </div>
+            </div>
+            <div id="revShlokaList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Final Explicit Confirmation Footer -->
+          <div class="pt-2 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" style="border-color: var(--border-soft);">
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input id="revConfirmReadChk" type="checkbox" class="w-4 h-4 rounded" />
+              <span>मैंने ऊपर दिया गया टेक्स्ट और मात्राएँ पढ़कर जाँच ली हैं — अब R2 + D1 + KV में सेव करें।</span>
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="rejectEdgeDraftBtn2" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold soft-panel">Reject / Discard</button>
+              <button id="confirmEdgePushBtn" type="button" disabled class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 opacity-50 cursor-not-allowed">
+                ✓ Confirm &amp; Push to R2 + D1 + KV
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-bold">Personal Google Drive Books</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+              Apne personal Google Drive folder mein kisi bhi size ki book (up to 500 MB) upload karein aur 1 click mein pull karein.
+            </p>
+            <div id="drive-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-bold">Direct Upload / Text &rarr; VedaPack v2 Compressor</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+              Segmented Streaming Engine (Brotli + AES-256-GCM + Merkle Root + SHA-256) — 100% Ditto Copy, Duplicate-Protected.
+            </p>
+            <div class="space-y-2.5">
+              <input id="vp-title" placeholder="Book / Granth Title" class="w-full px-3.5 py-2.5 rounded-xl text-xs" />
+              <select id="vp-category" class="w-full px-3.5 py-2.5 rounded-xl text-xs">
+                <option value="primary_scriptural_text">Primary Scriptural Text (Mool Granth)</option>
+                <option value="traditional_interpretation" selected>Traditional Interpretation (Bhashya)</option>
+                <option value="historical_evidence">Historical Evidence</option>
+                <option value="scholarly_opinion">Scholarly Opinion</option>
+                <option value="modern_scientific_evidence">Modern Scientific Evidence</option>
+              </select>
+              <input id="vp-file" type="file" accept=".pdf,.docx,.txt,.md" class="w-full px-3 py-2 rounded-xl text-xs" />
+              <textarea id="vp-text" rows="3" placeholder="Ya seedha Sanskrit / Hindi / English text paste karein..." class="w-full px-3.5 py-2.5 rounded-xl text-xs"></textarea>
+              <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input id="vp-encrypt" type="checkbox" checked class="w-4 h-4 rounded" />
+                <span>AES-256-GCM Secret-Code Envelope Enable</span>
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="previewUploadEdgeBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700">
+                  Preview &amp; Review (Edge)
+                </button>
+                <button id="compressDirectBtn" type="button" class="neon-primary-btn w-full py-2.5 rounded-xl text-xs font-semibold">
+                  Local VedaPack v2
+                </button>
+              </div>
+              <div id="vp-result"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: VAULT, O(1) INSPECTOR & RESTORE ==================== -->
+      <section id="tab-drives" class="tab-section tab-fade hidden space-y-4">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold">Connected Drives</h2>
+            <div class="flex gap-2"><button id="drives-recover" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Recover</button><button id="drives-sync" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Sync now</button></div>
+          </div>
+          <p id="drives-summary" class="text-xs" style="color: var(--ink-muted);"></p>
+          <div id="drives-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <section id="tab-vault" class="tab-section tab-fade hidden space-y-4">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 overflow-x-auto">
+          <h2 class="text-sm font-bold mb-3">Persistent VedaPack Vault</h2>
+          <table class="w-full text-left text-xs border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b uppercase text-[11px]" style="border-color: var(--border-soft); color: var(--ink-muted);">
+                <th class="py-2.5 pr-3">Book &amp; Segments</th>
+                <th class="py-2.5 pr-3">Original &rarr; Packed</th>
+                <th class="py-2.5 pr-3">Saved</th>
+                <th class="py-2.5 pr-3">Merkle / SHA-256</th>
+                <th class="py-2.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vault-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="text-sm font-bold">O(1) Random-Access Segment Reader</h3>
+            <div id="seg-viewer-meta" class="text-xs" style="color: var(--ink-muted);">Kisi bhi book par "Inspect Seg 0" click karein.</div>
+            <pre id="seg-viewer-text">Segment content yahan dikhega bina poori book RAM mein load kiye...</pre>
+          </div>
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="text-sm font-bold">Restore / Verify Offline .vpack Backup Token</h3>
+            <textarea id="restore-token" rows="4" placeholder="VFPCK2M... token paste karein..." class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono"></textarea>
+            <button id="restoreVpackBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700">Verify &amp; Restore to Vault</button>
+            <div id="restore-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: MAIN VEDAFLOW HEALTH & SYNC ==================== -->
+      <section id="tab-sync" class="tab-section tab-fade hidden space-y-4">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold">Live Main VedaFlow Enterprise Telemetry</h2>
+            <button id="pingMainBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold soft-panel">Ping Main VedaFlow Now</button>
+          </div>
+          <div id="main-health-detail" class="text-xs leading-relaxed">Checking...</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold">Segmented Push History</h3>
+          <div id="sync-history" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: AUDIT TRAIL & CSV EXPORT ==================== -->
+      <section id="tab-audit" class="tab-section tab-fade hidden space-y-4">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="text-sm font-bold">Founder Immutable Audit Trail</h2>
+            <div class="flex items-center gap-2">
+              <input id="auditSearchInput" type="search" placeholder="Filter logs..." class="px-3 py-1.5 rounded-lg text-xs w-44 sm:w-56" />
+              <a href="/api/audit/export.csv" target="_blank" class="px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-emerald-700 whitespace-nowrap">Download CSV</a>
+            </div>
+          </div>
+          <div id="audit-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: MATRA REPAIR AGENT & D1/R2 SAVED DATA VIEWER ==================== -->
+      <section id="tab-agent" class="tab-section tab-fade hidden space-y-4">
+        <!-- Standalone Instant Matra + Open-Source Bhavarth Agent (ZERO Gemini) -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">मात्रा सुधारक + ओपन-सोर्स भावार्थ एजेंट (Zero Gemini • 100% Open-Source)</h2>
+              <p class="text-[11.5px] mt-0.5" style="color: var(--ink-muted);">
+                1) <strong>Instant ₹0 Matra Engine</strong> बिना किसी AI के टूटी मात्राएँ ठीक करता है। 2) <strong>Open-Source AI Agent</strong> (Qwen 2.5 / Llama 3.1 via Cloudflare AI, Ollama Local, Groq या HuggingFace) से शुद्ध मात्रा + संस्कृत/अवधी का सरल <strong>हिन्दी व इंग्लिश भावार्थ</strong> निकालें।
+              </p>
+            </div>
+            <span id="agentOssStatusPill" class="badge-pill bg-emerald-100 text-emerald-800">₹0 Matra + OSS Checking...</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <label for="matraInputText" class="text-xs font-semibold" style="color: var(--ink-muted);">मूल संस्कृत / हिंदी / अवधी श्लोक (Input)</label>
+              <textarea id="matraInputText" rows="6" placeholder="यहाँ टूटी मात्रा वाला श्लोक या मंत्र पेस्ट करें..." class="w-full px-3.5 py-2.5 rounded-xl text-xs leading-relaxed"></textarea>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="agentRunRulesBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">
+                  ⚡ Instant Matra Fix (₹0 • No AI)
+                </button>
+                <button id="agentRunOssBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold soft-panel" style="border-color: rgba(168,85,247,0.55); color: #D8B4FE;">
+                  🦙 Open-Source: Matra + भावार्थ
+                </button>
+                <button id="agentRunMasterBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold text-white" style="background: linear-gradient(110deg, #9333EA 0%, #DB2777 55%, #EA580C 100%);">
+                  👑 Master Agent (4-Part Verify)
+                </button>
+                <button id="agentLoadSampleBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">
+                  Test Sample
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="matraOutputText" class="text-xs font-semibold" style="color: var(--ink-muted);">सुधरा हुआ शुद्ध पाठ (Repaired Text)</label>
+                <button id="agentCopyOutputBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel">Copy Output</button>
+              </div>
+              <textarea id="matraOutputText" rows="4" readonly placeholder="रिपेयर होने के बाद शुद्ध श्लोक यहाँ दिखेगा..." class="w-full px-3.5 py-2.5 rounded-xl text-xs leading-relaxed"></textarea>
+              <div id="agentBhavarthBox" class="hidden soft-panel rounded-xl p-3 space-y-1.5 text-xs"></div>
+              <div id="agentReportBox" class="text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cloudflare D1 & R2 Saved Books Reader -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Cloudflare D1 + R2 में सेव हुई किताबें (Live Edge Reader)</h2>
+              <p class="text-[11.5px]" style="color: var(--ink-muted);">जो किताबें पहले ही D1/R2 में सेव हैं, उन्हें यहाँ डिक्रिप्ट करके पढ़ या हटा सकते हैं।</p>
+            </div>
+            <button id="refreshD1BooksBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Refresh D1 Books</button>
+          </div>
+          <div id="d1-books-list" class="space-y-2"></div>
+          <div id="d1-chunk-reader-wrap" class="hidden soft-panel rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <strong id="d1ChunkReaderTitle" class="text-xs">Chunk Reader</strong>
+              <div class="flex items-center gap-1.5">
+                <button id="d1ChunkPrevBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel">&larr; Prev Chunk</button>
+                <button id="d1ChunkNextBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel">Next Chunk &rarr;</button>
+                <button id="d1ChunkCloseBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel">✕</button>
+              </div>
+            </div>
+            <pre id="d1ChunkReaderBody" class="text-xs leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <!-- Main App Auto-Saved Scripture Archive (D1 ai_response_cache) -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Main App से D1 में सेव हुए उत्तर (Saved Scripture Archive)</h2>
+              <p class="text-[11.5px]" style="color: var(--ink-muted);">यूज़र की सर्च पर जो व्याख्याएँ D1 में सेव हुई हैं, उन्हें यहाँ पढ़कर जाँचें या डिलीट करें।</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="d1AiSearchInput" type="search" placeholder="Saved query खोजें..." class="px-3 py-1.5 rounded-lg text-xs w-44 sm:w-56" />
+              <button id="refreshD1AiCacheBtn" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Refresh</button>
+            </div>
+          </div>
+          <div id="d1-ai-cache-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+          <div id="d1-ai-reader-wrap" class="hidden soft-panel rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <strong id="d1AiReaderTitle" class="text-xs">Saved Record</strong>
+              <button id="d1AiReaderCloseBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel">✕ Close</button>
+            </div>
+            <pre id="d1AiReaderBody" class="text-xs leading-relaxed"></pre>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== DOUBLE-CONFIRMATION APPROVAL POPUP MODAL ==================== -->
+  <div id="finalApproveModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4" style="background: rgba(3, 5, 12, 0.78); backdrop-filter: blur(8px);">
+    <div class="surface-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 border-2" style="border-color: rgba(168, 85, 247, 0.65);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="badge-pill bg-amber-100 text-amber-800">Final Cross-Verification</span>
+          <h3 class="text-base font-bold mt-1.5">क्या आप वाकई इसे Cloudflare में सेव करना चाहते हैं?</h3>
+          <p class="text-xs mt-1 leading-relaxed" style="color: var(--ink-muted);">
+            यह डबल-कन्फ़र्मेशन इसलिए है ताकि गलती से बटन न दब जाए। नीचे दी गई 4-Part समरी एक बार फिर जाँच लें:
+          </p>
+        </div>
+        <button id="closeApproveModalBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold soft-panel">✕</button>
+      </div>
+
+      <div id="finalApproveSummary" class="soft-panel rounded-xl p-3.5 space-y-1.5 text-xs leading-relaxed"></div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelApproveModalBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold soft-panel">नहीं, वापस जाएँ</button>
+        <button id="executeFinalPushBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700">
+          ✓ हाँ, Final Approve &amp; Push करें
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const BIO_STORAGE_KEY = "vf_founder_bio_enrolled_v2";
+  const BIO_CRED_KEY = "vf_founder_bio_cred_id_v2";
+  const BIO_TOKEN_KEY = "vf_founder_bio_token_v2";
+  const THEME_KEY = "vf_founder_theme";
+  const TAB_TITLES = {
+    drive: "Drive Review, Matra/OSS/Master Agents & Deity Studio",
+    agent: "Matra & Open-Source Agent + D1/R2 Viewer",
+    vault: "VedaPack Vault & O(1) Segment Inspector",
+    sync: "Main App Health & Sync",
+    mail: "Support & Report Mail",
+    drives: "Shared Drive Replicas",
+    audit: "Audit Trail & Compliance CSV",
+  };
+
+  let cachedTemplates = [];
+  let cachedAuditLogs = [];
+  let activeMailCategory = "all";
+  let founderEmail = "founder@vedaflow.me";
+  let suppressAutoLock = false;
+
+  const MOON_ICON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SUN_ICON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+  // ==================== HELPERS ====================
+  function escHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtBytes(b) {
+    if (b > 1048576) return (b / 1048576).toFixed(2) + " MB";
+    if (b > 1024) return (b / 1024).toFixed(1) + " KB";
+    return b + " B";
+  }
+
+  function bufferToBase64Url(buf) {
+    const bytes = new Uint8Array(buf);
+    let str = "";
+    for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function showToast(msg, type = "info") {
+    const box = document.getElementById("toastBox");
+    const el = document.createElement("div");
+    const bg = type === "danger" ? "bg-red-700 text-white" : type === "success" ? "bg-emerald-700 text-white" : "bg-slate-800 text-white";
+    el.className = `pointer-events-auto toast-enter px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium border border-white/10 ${bg}`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Copied to clipboard!", "success");
+    } catch (_) {
+      showToast("Copy failed", "danger");
+    }
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { credentials: "include", ...opts });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      window.location.replace("./index.html");
+      throw new Error("Session expired");
+    }
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  // ==================== THEME ENGINE (SYNCED WITH NEON LOGIN) ====================
+  function syncThemeIcons() {
+    const isLight = document.body.classList.contains("light-mode");
+    const icon = isLight ? MOON_ICON : SUN_ICON;
+    ["mobileThemeBtn", "desktopThemeBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.innerHTML = icon;
+    });
+  }
+
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle("light-mode");
+    try { localStorage.setItem(THEME_KEY, isLight ? "warm" : "dark"); } catch (_) {}
+    syncThemeIcons();
+  }
+
+  try {
+    if (localStorage.getItem(THEME_KEY) === "warm") document.body.classList.add("light-mode");
+  } catch (_) {}
+  syncThemeIcons();
+  ["mobileThemeBtn", "desktopThemeBtn"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", toggleTheme);
+  });
+
+  // ==================== BIOMETRIC STATE & ENROLLMENT ====================
+  function isLocalBioEnrolled() {
+    try {
+      const enrolled = localStorage.getItem(BIO_STORAGE_KEY) === "1";
+      const credId = localStorage.getItem(BIO_CRED_KEY) || "";
+      return enrolled && credId.length > 10 && !credId.startsWith("bio_");
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncBioUI() {
+    const enrolled = isLocalBioEnrolled();
+    document.getElementById("firstTimeBioBanner").classList.toggle("hidden", enrolled);
+    const badge = document.getElementById("sidebarBioStatus");
+    const sideBtn = document.getElementById("sidebarBioEnrollBtn");
+    if (enrolled) {
+      badge.textContent = "Active";
+      badge.className = "badge-pill bg-emerald-100 text-emerald-800";
+      sideBtn.textContent = "Re-Enroll Fingerprint";
+    } else {
+      badge.textContent = "Not Set";
+      badge.className = "badge-pill bg-amber-100 text-amber-800";
+      sideBtn.textContent = "Setup Fingerprint";
+    }
+  }
+
+  async function enrollFingerprint() {
+    if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials?.create) {
+      showToast("Fingerprint setup ke liye HTTPS (ya localhost) aur Chrome/Safari chahiye.", "danger");
+      return;
+    }
+    const btn = document.getElementById("enrollFingerprintBtn");
+    const sideBtn = document.getElementById("sidebarBioEnrollBtn");
+    suppressAutoLock = true;
+    btn.disabled = true;
+    sideBtn.disabled = true;
+    btn.textContent = "Scanning Finger...";
+
+    try {
+      const challenge = new Uint8Array(32);
+      const userId = new Uint8Array(16);
+      window.crypto.getRandomValues(challenge);
+      window.crypto.getRandomValues(userId);
+
+      const rp = { name: "VedaFlow Founder Vault" };
+      if (window.location.hostname) rp.id = window.location.hostname;
+
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp,
+          user: {
+            id: userId,
+            name: founderEmail || "founder@vedaflow.me",
+            displayName: "VedaFlow Founder",
+          },
+          pubKeyCredParams: [
+            { alg: -7, type: "public-key" },
+            { alg: -257, type: "public-key" },
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required",
+            residentKey: "preferred",
+          },
+          timeout: 60000,
+        },
+      });
+
+      if (!cred || !cred.rawId) throw new Error("NO_CREDENTIAL_RETURNED");
+
+      const credId = bufferToBase64Url(cred.rawId);
+      let publicKeySpki;
+      let algorithm;
+      if (cred.response && typeof cred.response.getPublicKey === "function") {
+        const spki = cred.response.getPublicKey();
+        if (spki) publicKeySpki = bufferToBase64Url(spki);
+      }
+      if (cred.response && typeof cred.response.getPublicKeyAlgorithm === "function") {
+        algorithm = cred.response.getPublicKeyAlgorithm();
+      }
+
+      const regRes = await api("/api/auth/biometric/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          credentialId: credId,
+          publicKeySpki,
+          algorithm,
+          deviceLabel: navigator.userAgent.slice(0, 80),
+        }),
+      });
+
+      localStorage.setItem(BIO_STORAGE_KEY, "1");
+      localStorage.setItem(BIO_CRED_KEY, credId);
+      if (regRes && regRes.biometricToken) {
+        localStorage.setItem(BIO_TOKEN_KEY, regRes.biometricToken);
+      }
+      syncBioUI();
+      showToast("Fingerprint verified & saved! Next time Login Page par 1-tap scan se unlock hoga.", "success");
+      await loadAudit();
+    } catch (err) {
+      const msg = err?.name === "NotAllowedError"
+        ? "Fingerprint scan cancel ho gaya. Dobara try karein."
+        : (err?.message || "Device fingerprint sensor available nahi hai ya HTTPS required hai.");
+      showToast(msg, "danger");
+    } finally {
+      btn.disabled = false;
+      sideBtn.disabled = false;
+      btn.textContent = "Scan & Save Fingerprint";
+      setTimeout(() => { suppressAutoLock = false; }, 1000);
+    }
+  }
+
+  // ==================== SESSION GUARD & AUTO-LOCK ====================
+  async function lockAppNow(showNotice = true) {
+    suppressAutoLock = true;
+    try { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); } catch (_) {}
+    window.location.replace(showNotice ? "./index.html?locked=1" : "./index.html");
+  }
+
+  async function initSession() {
+    try {
+      const me = await fetch("/api/auth/me", { credentials: "include" }).then((r) => r.json());
+      if (!me || !me.authenticated) {
+        window.location.replace("./index.html");
+        return;
+      }
+      if (me.email) founderEmail = me.email;
+      const appView = document.getElementById("app-view");
+      appView.classList.remove("hidden");
+      appView.classList.add("flex");
+      syncBioUI();
+      await refreshAll();
+      if (new URLSearchParams(window.location.search).get("google") === "connected") {
+        showToast("Gmail & Google Drive connected!", "success");
+      }
+    } catch (_) {
+      window.location.replace("./index.html");
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (suppressAutoLock) return;
+    if (document.visibilityState === "hidden") {
+      try { sessionStorage.setItem("vf_autolocked", "1"); } catch (_) {}
+      fetch("/api/auth/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
+    } else if (document.visibilityState === "visible") {
+      const wasLocked = (() => {
+        try { return sessionStorage.getItem("vf_autolocked") === "1"; } catch (_) { return false; }
+      })();
+      if (wasLocked) {
+        try { sessionStorage.removeItem("vf_autolocked"); } catch (_) {}
+        window.location.replace("./index.html?locked=1");
+      }
+    }
+  });
+
+  document.getElementById("vp-file").addEventListener("click", () => {
+    suppressAutoLock = true;
+    setTimeout(() => { suppressAutoLock = false; }, 20000);
+  });
+
+  document.getElementById("lockAppNowBtn").addEventListener("click", () => lockAppNow(true));
+  document.getElementById("logoutAppBtn").addEventListener("click", () => lockAppNow(false));
+  document.getElementById("enrollFingerprintBtn").addEventListener("click", enrollFingerprint);
+  document.getElementById("sidebarBioEnrollBtn").addEventListener("click", enrollFingerprint);
+  document.getElementById("dismissBioBannerBtn").addEventListener("click", () => {
+    document.getElementById("firstTimeBioBanner").classList.add("hidden");
+  });
+
+  // ==================== MENU & NAVIGATION ====================
+  function closeMobileSidebar() {
+    if (window.innerWidth < 1024) {
+      const sb = document.getElementById("sidebar");
+      sb.classList.add("hidden");
+      sb.classList.remove("flex");
+    }
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-section").forEach((s) => s.classList.add("hidden"));
+    const target = document.getElementById(`tab-${tabId}`);
+    if (target) target.classList.remove("hidden");
+    document.querySelectorAll(".nav-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    document.getElementById("viewTitle").textContent = TAB_TITLES[tabId] || "VedaFlow Command Center";
+    document.getElementById("mobileViewSubtitle").textContent = TAB_TITLES[tabId] || "Founder Command Center";
+    closeMobileSidebar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.getElementById("navList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-btn");
+    if (btn) switchTab(btn.dataset.tab);
+  });
+  document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+    const sb = document.getElementById("sidebar");
+    sb.classList.remove("hidden");
+    sb.classList.add("flex");
+  });
+  document.getElementById("closeMenuBtn").addEventListener("click", closeMobileSidebar);
+
+  // ==================== QUICK ACTIONS ====================
+  document.getElementById("connectGoogleBtn").addEventListener("click", async () => {
+    try {
+      suppressAutoLock = true;
+      const { url } = await api("/api/google/auth-url");
+      window.location.href = url;
+    } catch (e) {
+      suppressAutoLock = false;
+      showToast(e.message, "danger");
+    }
+  });
+
+  document.getElementById("runDiagBtn").addEventListener("click", async () => {
+    try {
+      const [h, mainH] = await Promise.all([api("/api/health"), api("/api/sync/main-health")]);
+      await refreshAll();
+      showToast(
+        `Diagnostic Green: VedaPack v${h.vedaPackVersion} | Main App ${mainH.reachable ? "UP (" + mainH.latencyMs + "ms)" : "OFFLINE"}`,
+        mainH.reachable ? "success" : "info"
+      );
+    } catch (e) {
+      showToast(e.message, "danger");
+    }
+  });
+
+  document.getElementById("pingMainBtn").addEventListener("click", async () => {
+    await checkMainHealth();
+    showToast("Main VedaFlow telemetry refreshed!", "success");
+  });
+
+  // ==================== VEDAFLOW CORE DATA LOADERS ====================
+  async function refreshAll() {
+    const [stats, tpls] = await Promise.all([api("/api/dashboard/stats"), api("/api/mail/templates")]);
+    cachedTemplates = tpls.templates || [];
+    document.getElementById("tpl-select").innerHTML =
+      '<option value="">-- 1-Click Reply Template Chunein --</option>' +
+      cachedTemplates.map((t) => `<option value="${escHtml(t.id)}">${escHtml(t.label)}</option>`).join("");
+
+    document.getElementById("kpi-support").textContent = stats.emails.support;
+    document.getElementById("kpi-report").textContent = stats.emails.report;
+    document.getElementById("kpi-books").textContent = stats.storage.totalBooksPacked;
+    document.getElementById("kpi-savings").textContent = stats.storage.avgSavingsPercent + "%";
+    document.getElementById("navMailBadge").textContent = stats.emails.unresolved ?? stats.emails.total;
+    document.getElementById("navVaultBadge").textContent = stats.storage.totalBooksPacked;
+
+    const pill = document.getElementById("google-status-pill");
+    if (stats.google.connected) {
+      const persistTag = stats.google.tokenPersistence === "cloudflare_d1" ? " • D1 Saved" : "";
+      pill.textContent = "Gmail Live: " + stats.google.connectedEmail + persistTag;
+      pill.className = "badge-pill bg-emerald-100 text-emerald-800";
+    } else {
+      pill.textContent = "Sandbox Mode (Add Google Keys)";
+      pill.className = "badge-pill bg-amber-100 text-amber-800";
+    }
+
+    renderScheduler(stats.scheduler);
+    await Promise.all([loadEmails(activeMailCategory), loadDrive(), loadVault(), loadAudit(), checkMainHealth(), loadDrives(), loadEdgeStatus(), loadDeities(), loadD1Books(), loadD1AiCache()]);
+  }
+
+  function renderScheduler(s) {
+    document.getElementById("sched-status").textContent =
+      (s.enabled ? `ACTIVE (every ${s.intervalMinutes}m)` : "PAUSED") +
+      (s.lastRunAt ? ` | Last: ${new Date(s.lastRunAt).toLocaleTimeString()} (+${s.lastRunImported} new, ${s.lastRunSkippedDuplicates} dupes)` : "");
+  }
+
+  document.querySelectorAll("[data-sched]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        const mins = Number(document.getElementById("sched-mins").value || 15);
+        const s = await api("/api/drive/scheduler/" + btn.dataset.sched, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ intervalMinutes: mins }),
+        });
+        renderScheduler(s);
+        showToast(`Scheduler: ${btn.dataset.sched.toUpperCase()} done`, "success");
+        await refreshAll();
+      } catch (e) {
+        showToast(e.message, "danger");
+      }
+    });
+  });
+
+  async function checkMainHealth() {
+    const h = await api("/api/sync/main-health");
+    const pill = document.getElementById("main-health-pill");
+    pill.textContent = `Main App: ${h.reachable ? "UP (" + h.latencyMs + "ms)" : "OFFLINE"}`;
+    pill.className = h.reachable
+      ? "badge-pill bg-emerald-100 text-emerald-800"
+      : "badge-pill bg-red-100 text-red-800";
+    document.getElementById("main-health-detail").innerHTML =
+      `<strong>Status:</strong> ${escHtml(h.status)} • <strong>Latency:</strong> ${h.latencyMs}ms • <strong>Target:</strong> <code>${escHtml(h.url)}</code>`;
+  }
+
+  // ==================== MAIL MODULE ====================
+  document.querySelectorAll(".mail-cat-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      activeMailCategory = btn.dataset.mailCat;
+      document.querySelectorAll(".mail-cat-btn").forEach((b) => {
+        const active = b.dataset.mailCat === activeMailCategory;
+        b.className = active
+          ? "mail-cat-btn neon-primary-btn px-3 py-2 rounded-lg text-xs font-semibold"
+          : "mail-cat-btn px-3 py-2 rounded-lg text-xs font-semibold soft-panel";
+      });
+      await loadEmails(activeMailCategory);
+    });
+  });
+
+  async function loadEmails(category) {
+    const { emails } = await api("/api/mail/inbox?category=" + encodeURIComponent(category));
+    const list = document.getElementById("mail-list");
+    if (!emails.length) {
+      list.innerHTML = '<div class="surface-card rounded-2xl p-5 text-xs" style="color: var(--ink-muted);">Is category mein koi email nahi hai.</div>';
+      return;
+    }
+    list.innerHTML = emails.map((m) => {
+      const pCls = m.priority === "P0-Urgent" ? "bg-red-100 text-red-800" : m.priority === "P1-High" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+      return `
+      <div class="surface-card rounded-2xl p-4 space-y-2.5" data-mail-card="${escHtml(m.id)}" data-from="${escHtml(m.from)}" data-subject="${escHtml(m.subject)}" data-thread="${escHtml(m.threadId || "")}" data-resolved="${m.resolved ? "1" : "0"}">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--ink-muted);">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="badge-pill ${pCls}">${escHtml(m.priority)}</span>
+            <strong style="color: var(--ink-main);">${escHtml(m.category.toUpperCase())}</strong>
+            <span>• ${escHtml(m.from)}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="badge-pill ${m.resolved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${m.resolved ? "RESOLVED" : "OPEN"}</span>
+            <span>${new Date(m.date).toLocaleString()}</span>
+          </div>
+        </div>
+        <div class="font-bold text-sm">${escHtml(m.subject)}</div>
+        <div class="text-xs whitespace-pre-wrap leading-relaxed" style="color: var(--ink-muted);">${escHtml(m.body)}</div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <input data-reply-input="${escHtml(m.id)}" placeholder="Official reply likhein..." class="flex-1 min-w-[220px] px-3 py-2 rounded-lg text-xs" />
+          <button type="button" data-mail-act="tpl" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">Insert Template</button>
+          <button type="button" data-mail-act="reply" class="px-3 py-2 rounded-lg text-xs font-bold text-white bg-emerald-700">Send Reply</button>
+          <button type="button" data-mail-act="resolve" class="px-3 py-2 rounded-lg text-xs font-semibold soft-panel">${m.resolved ? "Reopen" : "Mark Resolved"}</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("mail-list").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-mail-act]");
+    if (!btn) return;
+    const card = btn.closest("[data-mail-card]");
+    const id = card.dataset.mailCard;
+    const act = btn.dataset.mailAct;
+    const input = card.querySelector("[data-reply-input]");
+
+    try {
+      if (act === "tpl") {
+        const sel = document.getElementById("tpl-select").value;
+        const tpl = cachedTemplates.find((t) => t.id === sel);
+        if (!tpl) { showToast("Upar dropdown se reply template select karein.", "info"); return; }
+        input.value = tpl.body;
+        showToast("Template inserted!", "success");
+      } else if (act === "reply") {
+        const body = input.value.trim();
+        if (!body) { showToast("Reply text likhein pehle.", "info"); return; }
+        const res = await api("/api/mail/reply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ to: card.dataset.from, subject: card.dataset.subject, body, threadId: card.dataset.thread }),
+        });
+        showToast(res.note || "Official reply sent via Gmail!", "success");
+        await refreshAll();
+      } else if (act === "resolve") {
+        const nextState = card.dataset.resolved !== "1";
+        await api("/api/mail/resolve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emailId: id, resolved: nextState }),
+        });
+        showToast(nextState ? "Email marked RESOLVED!" : "Email reopened", "success");
+        await refreshAll();
+      }
+    } catch (err) {
+      showToast(err.message, "danger");
+    }
+  });
+
+  // ==================== DRIVE & COMPRESSOR MODULE ====================
+  async function loadDrive() {
+    const { files } = await api("/api/drive/files");
+    const imgSel = document.getElementById("deity-drive-file");
+    if (imgSel) {
+      const imgFiles = files.filter((f) => /image\//i.test(f.mimeType || "") || /\.(png|jpe?g|webp)$/i.test(f.name || ""));
+      imgSel.innerHTML = '<option value="">-- Drive se Photo Chunein (' + imgFiles.length + ') --</option>' +
+        imgFiles.map((f) => `<option value="${escHtml(f.id)}">${escHtml(f.name)} (${fmtBytes(f.sizeBytes)})</option>`).join("");
+    }
+    const box = document.getElementById("drive-list");
+    box.innerHTML = files.map((f) => `
+      <div class="soft-panel rounded-xl p-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-bold text-xs truncate">${escHtml(f.name)}</div>
+          <div class="text-[11px]" style="color: var(--ink-muted);">${fmtBytes(f.sizeBytes)} • ${escHtml(f.source)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-drive-preview-id="${escHtml(f.id)}" data-drive-name="${escHtml(f.name)}" class="px-3 py-2 rounded-lg text-xs font-bold text-white bg-emerald-700">
+            Preview &amp; Review
+          </button>
+          <button type="button" data-drive-id="${escHtml(f.id)}" data-drive-name="${escHtml(f.name)}" class="neon-primary-btn px-3 py-2 rounded-lg text-xs font-semibold">
+            VedaPack
+          </button>
+        </div>
+      </div>`).join("") || '<div class="text-xs" style="color: var(--ink-muted);">Drive folder mein koi book nahi mili.</div>';
+  }
+
+  document.getElementById("drive-list").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-drive-id]");
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = "Importing...";
+    try {
+      const res = await api("/api/drive/import/" + encodeURIComponent(btn.dataset.driveId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: btn.dataset.driveName }),
+      });
+      showToast(res.duplicate ? res.message : `Imported & Verified! ${res.segmentCount} segs, ${res.compressionSavingsPercent}% saved.`, "success");
+      await refreshAll();
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Pull & Compress";
+    }
+  });
+
+  document.getElementById("compressDirectBtn").addEventListener("click", async () => {
+    const out = document.getElementById("vp-result");
+    const btn = document.getElementById("compressDirectBtn");
+    const form = new FormData();
+    form.append("title", document.getElementById("vp-title").value || "Untitled Granth");
+    form.append("epistemologicalCategory", document.getElementById("vp-category").value);
+    form.append("text", document.getElementById("vp-text").value || "");
+    form.append("encrypt", document.getElementById("vp-encrypt").checked ? "true" : "false");
+    const fi = document.getElementById("vp-file");
+    if (fi.files.length > 0) form.append("file", fi.files[0]);
+
+    btn.disabled = true;
+    btn.textContent = "Compressing & Verifying...";
+    try {
+      const res = await api("/api/vedapack/compress", { method: "POST", body: form });
+      out.innerHTML = `<div class="p-3 rounded-xl text-xs bg-emerald-100 text-emerald-800 space-y-1">
+        <div class="font-bold">${res.duplicate ? "Duplicate Skipped (Reused Vault Entry)" : "100% Bit-Exact Round-Trip Verified!"}</div>
+        <div>Original: ${fmtBytes(res.originalBytes)} &rarr; Packed: ${fmtBytes(res.compressedBinaryBytes)} (<strong>${res.compressionSavingsPercent}% saved</strong>, ${res.segmentCount} segs)</div>
+        <div>Devanagari Markers: ${res.analysis?.devanagariVerseMarkers ?? 0} • Est. Pages: ${res.analysis?.estimatedPages ?? 1}</div>
+        <div>Merkle Root: <code>${escHtml(res.merkleRoot)}</code></div>
+      </div>`;
+      showToast("VedaPack v2 verified & saved!", "success");
+      await refreshAll();
+    } catch (err) {
+      out.innerHTML = `<div class="p-3 rounded-xl text-xs bg-red-100 text-red-800 font-semibold">${escHtml(err.message)}</div>`;
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Analyze, Compress & Verify";
+    }
+  });
+
+  async function loadDrives() {
+    const d = await api("/api/drives");
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    document.getElementById("drives-count").textContent = d.total;
+    document.getElementById("drives-summary").textContent = `${d.online} of ${d.total} drives online · ${d.packs} book(s) in vault · ${d.live ? "live Google" : "demo mode"} · answers are served from the local vault, so they work offline too`;
+    document.getElementById("drives-list").innerHTML = d.nodes.map((n) => `
+      <div class="soft-panel rounded-xl p-3 flex items-center justify-between gap-3">
+        <div class="min-w-0"><p class="text-xs font-bold truncate">${esc(n.name)}</p>
+          <p class="text-[11px] truncate" style="color: var(--ink-muted);">${esc(n.owner)} · ${n.role}</p></div>
+        <div class="text-right text-[11px] shrink-0"><span class="badge-pill ${n.online ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">${n.online ? "online" : "offline"}</span>
+          <p style="color: var(--ink-muted);">${n.replicated} synced · ${n.pending} pending · agent ${n.agent}</p></div>
+      </div>`).join("");
+  }
+  document.getElementById("drives-recover").addEventListener("click", async () => {
+    try { const r = await api("/api/drives/recover", { method: "POST" }); await refreshAll(); showToast(`Agents restored ${r.restored.length} book(s)`, "success"); }
+    catch (e) { showToast(e.message, "danger"); }
+  });
+  document.getElementById("drives-sync").addEventListener("click", async () => {
+    try { await api("/api/drives/sync", { method: "POST" }); await loadDrives(); showToast("Drives synced", "success"); }
+    catch (e) { showToast(e.message, "danger"); }
+  });
+
+  // ==================== VAULT, INSPECTOR & SYNC MODULE ====================
+  async function loadVault() {
+    const [{ packs }, { history }] = await Promise.all([api("/api/vedapack/list"), api("/api/sync/history")]);
+    document.getElementById("vault-tbody").innerHTML = packs.length
+      ? packs.map((p) => `
+          <tr class="border-b" style="border-color: var(--border-soft);">
+            <td class="py-3 pr-3">
+              <div class="font-bold">${escHtml(p.title)}</div>
+              <div class="text-[11px]" style="color: var(--ink-muted);">${p.segmentCount} segs • ${p.charCount.toLocaleString("en-IN")} chars</div>
+            </td>
+            <td class="py-3 pr-3">${fmtBytes(p.originalBytes)} &rarr; ${fmtBytes(p.compressedBinaryBytes)}</td>
+            <td class="py-3 pr-3"><span class="badge-pill bg-emerald-100 text-emerald-800">${p.compressionSavingsPercent}%</span></td>
+            <td class="py-3 pr-3">
+              <button type="button" data-copy-hash="${escHtml(p.merkleRoot)}" title="Copy full Merkle Root"><code>${escHtml(p.merkleRoot.slice(0, 14))}...</code></button>
+            </td>
+            <td class="py-3">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-inspect-id="${escHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold soft-panel">Inspect Seg 0</button>
+                <a href="/api/vedapack/${encodeURIComponent(p.id)}/download" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold soft-panel">.vpack</a>
+                <button type="button" data-push-id="${escHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-emerald-700">Push Main</button>
+              </div>
+            </td>
+          </tr>`).join("")
+      : '<tr><td colspan="5" class="py-4 text-xs" style="color: var(--ink-muted);">Vault khali hai. Tab 2 se book import ya compress karein.</td></tr>';
+
+    document.getElementById("sync-history").innerHTML = history.length
+      ? history.map((h) => `
+          <div class="soft-panel rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <strong>${escHtml(h.title)} <span class="badge-pill bg-emerald-100 text-emerald-800 ml-1">${escHtml(h.status)}</span></strong>
+              <span style="color: var(--ink-muted);">${new Date(h.timestamp).toLocaleString()}</span>
+            </div>
+            <div class="text-xs" style="color: var(--ink-muted);">${escHtml(h.responseMessage)}</div>
+          </div>`).join("")
+      : '<div class="text-xs" style="color: var(--ink-muted);">Abhi koi sync push nahi hua hai.</div>';
+  }
+
+  document.getElementById("vault-tbody").addEventListener("click", async (e) => {
+    const copyBtn = e.target.closest("[data-copy-hash]");
+    if (copyBtn) { copyText(copyBtn.dataset.copyHash); return; }
+
+    const inspBtn = e.target.closest("[data-inspect-id]");
+    if (inspBtn) {
+      try {
+        const data = await api(`/api/vedapack/${encodeURIComponent(inspBtn.dataset.inspectId)}/segment/0`);
+        document.getElementById("seg-viewer-meta").textContent =
+          `Pack ${inspBtn.dataset.inspectId} | Segment ${data.index + 1}/${data.totalSegments} | SHA-256: ${data.sha256}`;
+        document.getElementById("seg-viewer-text").textContent = data.text.slice(0, 2500);
+        showToast("Segment 0 loaded in O(1) time!", "success");
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+      return;
+    }
+
+    const pushBtn = e.target.closest("[data-push-id]");
+    if (pushBtn) {
+      pushBtn.disabled = true;
+      try {
+        const res = await api("/api/sync/push/" + encodeURIComponent(pushBtn.dataset.pushId), { method: "POST" });
+        showToast(res.responseMessage || "Pushed to Main VedaFlow!", "success");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message, "danger");
+      } finally {
+        pushBtn.disabled = false;
+      }
+    }
+  });
+
+  document.getElementById("restoreVpackBtn").addEventListener("click", async () => {
+    const out = document.getElementById("restore-result");
+    try {
+      const res = await api("/api/vedapack/restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: document.getElementById("restore-token").value }),
+      });
+      out.innerHTML = `<div class="p-3 rounded-xl text-xs bg-emerald-100 text-emerald-800 font-semibold">Restored &amp; Verified: ${escHtml(res.title)} (${escHtml(res.packId)})</div>`;
+      showToast("Offline .vpack backup verified & restored!", "success");
+      await refreshAll();
+    } catch (err) {
+      out.innerHTML = `<div class="p-3 rounded-xl text-xs bg-red-100 text-red-800 font-semibold">${escHtml(err.message)}</div>`;
+      showToast(err.message, "danger");
+    }
+  });
+
+  // ==================== AUDIT TRAIL + LIVE SEARCH ====================
+  function renderAuditLogs() {
+    const q = (document.getElementById("auditSearchInput").value || "").trim().toLowerCase();
+    const list = cachedAuditLogs.filter((l) => !q || `${l.action} ${l.actor} ${l.details}`.toLowerCase().includes(q));
+    document.getElementById("audit-list").innerHTML = list.slice(0, 40).map((l) => `
+      <div class="soft-panel rounded-xl p-3 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <strong>${escHtml(l.action)} <span class="font-normal" style="color: var(--ink-muted);">(${escHtml(l.actor)})</span></strong>
+          <span style="color: var(--ink-muted);">${new Date(l.timestamp).toLocaleString()}</span>
+        </div>
+        <div class="text-xs" style="color: var(--ink-muted);">${escHtml(l.details)}</div>
+      </div>`).join("") || '<div class="text-xs" style="color: var(--ink-muted);">Koi matching audit entry nahi mili.</div>';
+  }
+
+  async function loadAudit() {
+    const { logs } = await api("/api/audit/logs");
+    cachedAuditLogs = logs || [];
+    renderAuditLogs();
+  }
+  document.getElementById("auditSearchInput").addEventListener("input", renderAuditLogs);
+
+  // ==================== INSTALLABLE PWA + SERVICE WORKER ====================
+  let deferredDashInstall = null;
+  const isDashStandalone = () =>
+    window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
+  const isIosDash = () => /iPad|iPhone|iPod/.test(navigator.userAgent || "") && !window.MSStream;
+
+  function syncDashInstallBtns(show) {
+    ["dashInstallAppBtn", "sidebarInstallAppBtn"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", !show || isDashStandalone());
+    });
+  }
+
+  async function triggerDashInstall() {
+    if (deferredDashInstall) {
+      suppressAutoLock = true;
+      try {
+        deferredDashInstall.prompt();
+        const choice = await deferredDashInstall.userChoice;
+        deferredDashInstall = null;
+        if (choice?.outcome === "accepted") {
+          syncDashInstallBtns(false);
+          showToast("VedaFlow Admin App install ho raha hai!", "success");
+        }
+      } catch (_) {
+      } finally {
+        setTimeout(() => { suppressAutoLock = false; }, 1500);
+      }
+      return;
+    }
+    showToast("Install karne ke liye browser menu (Share / ⋮) se 'Add to Home Screen' ya 'Install App' chunein.", "info");
+  }
+
+  if (!isDashStandalone()) {
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredDashInstall = e;
+      syncDashInstallBtns(true);
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredDashInstall = null;
+      syncDashInstallBtns(false);
+      showToast("VedaFlow Admin App installed!", "success");
+    });
+    if (isIosDash()) syncDashInstallBtns(true);
+    ["dashInstallAppBtn", "sidebarInstallAppBtn"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", triggerDashInstall);
+    });
+  }
+
+  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+
+  // ==================== VEDACIPHER CLOUDFLARE EDGE MODULE ====================
+  async function loadEdgeStatus() {
+    try {
+      const { edge, openSourceAgent } = await api("/api/vedacipher/status");
+      const ossPill = document.getElementById("agentOssStatusPill");
+      if (ossPill && openSourceAgent) {
+        ossPill.textContent = openSourceAgent.ready
+          ? `₹0 Matra + OSS Live (${openSourceAgent.provider}: ${openSourceAgent.model})`
+          : "₹0 Matra Ready • Configure OSS Provider";
+      }
+      const pill = document.getElementById("edge-status-pill");
+      const detail = document.getElementById("edge-status-detail");
+      const ready = edge.vedaMasterKeyConfigured && edge.vedaIndexKeyConfigured && edge.r2Configured && edge.d1Configured;
+      pill.textContent = ready ? "Edge Ready (R2+D1+KV)" : "Keys / R2 / D1 Pending";
+      pill.className = ready
+        ? "badge-pill bg-emerald-100 text-emerald-800"
+        : "badge-pill bg-amber-100 text-amber-800";
+      detail.innerHTML =
+        `Master Key: <strong>${edge.vedaMasterKeyConfigured ? "OK" : "Missing"}</strong> • ` +
+        `Index Key: <strong>${edge.vedaIndexKeyConfigured ? "OK" : "Missing"}</strong> • ` +
+        `R2: <strong>${edge.r2Configured ? "OK" : "Missing"}</strong> • ` +
+        `KV: <strong>${edge.kvConfigured ? "OK" : "Missing"}</strong> • ` +
+        `D1: <strong>${edge.d1Configured ? "OK (Primary)" : "Missing"}</strong> • ` +
+        `KV Cap: <code>${escHtml(edge.kvWriteCap ?? 500)}</code> • ` +
+        `Active Key: <code>${escHtml(edge.activeKeyId)}</code>`;
+    } catch (_) {}
+  }
+
+  document.getElementById("refreshEdgeStatusBtn")?.addEventListener("click", async () => {
+    await loadEdgeStatus();
+    showToast("VedaCipher Edge status refreshed", "success");
+  });
+
+  document.getElementById("testVedaCipherBtn")?.addEventListener("click", async () => {
+    const out = document.getElementById("edge-test-result");
+    try {
+      const res = await api("/api/vedacipher/test-roundtrip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      out.innerHTML = `<div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-800 font-semibold">PASS (0.0 KB Error) • Raw ${res.rawBytes}B → Encrypted ${res.encryptedBytes}B • Blind Index: <code>${escHtml(res.blindIndexPreview || "n/a")}</code></div>`;
+      showToast("VedaCipher 0.0 KB round-trip PASSED!", "success");
+    } catch (err) {
+      out.innerHTML = `<div class="p-2.5 rounded-xl bg-red-100 text-red-800 font-semibold">${escHtml(err.message)}</div>`;
+      showToast(err.message, "danger");
+    }
+  });
+
+  // ==================== 2-STEP PRE-SYNC REVIEW & MATRA REPAIR WORKBENCH ====================
+  let edgeDraft = null;
+  let edgeDraftBackupShlokas = null;
+  let revPage = 0;
+  const REV_PAGE_SIZE = 15;
+
+  function renderReviewPlanSummary() {
+    if (!edgeDraft) return;
+    const p = edgeDraft.plan || {};
+    const d = edgeDraft.diagnostics || { totalIssues: 0, affectedShlokas: 0, breakdown: {} };
+    const totalShlokas = edgeDraft.shlokas.length;
+    const totalChunks = Math.max(1, Math.ceil(totalShlokas / (edgeDraft.chunkSize || 25)));
+
+    document.getElementById("rev-push-plan").innerHTML = `
+      <div class="surface-card rounded-lg p-2"><div class="text-[10px]" style="color:var(--ink-muted);">Shlokas</div><div class="font-bold text-sm">${totalShlokas}</div></div>
+      <div class="surface-card rounded-lg p-2"><div class="text-[10px]" style="color:var(--ink-muted);">R2 Chunks</div><div class="font-bold text-sm">${totalChunks}</div></div>
+      <div class="surface-card rounded-lg p-2"><div class="text-[10px]" style="color:var(--ink-muted);">D1 Index Rows</div><div class="font-bold text-sm">${p.d1Indexed ?? totalShlokas}</div></div>
+      <div class="surface-card rounded-lg p-2"><div class="text-[10px]" style="color:var(--ink-muted);">KV Keys / Est. Size</div><div class="font-bold text-sm">${p.kvIndexed ?? 0} • ${fmtBytes(p.encryptedBytes || p.rawBytes || 0)}</div></div>
+    `;
+
+    const pill = document.getElementById("reviewMatraPill");
+    if (d.totalIssues > 0) {
+      pill.textContent = `⚠ ${d.totalIssues} टूटी मात्राएँ (${d.affectedShlokas} श्लोक)`;
+      pill.className = "badge-pill bg-amber-100 text-amber-800";
+    } else {
+      pill.textContent = "✓ मात्राएँ शुद्ध हैं (0 issues)";
+      pill.className = "badge-pill bg-emerald-100 text-emerald-800";
+    }
+
+    const bd = d.breakdown || {};
+    const parts = [];
+    if (bd.brokenChhotiI) parts.push(`उल्टी 'ि': ${bd.brokenChhotiI}`);
+    if (bd.detachedMatraSpaces) parts.push(`टूटी स्पेस मात्रा: ${bd.detachedMatraSpaces}`);
+    if (bd.splitVowelsOrMatras) parts.push(`टूटे स्वर/मात्रा (अा/ाे): ${bd.splitVowelsOrMatras}`);
+    if (bd.duplicateMatras) parts.push(`डबल मात्रा/हलन्त: ${bd.duplicateMatras}`);
+    if (bd.nuktaOrderErrors) parts.push(`नुक्ता क्रम: ${bd.nuktaOrderErrors}`);
+    if (bd.brokenDandas) parts.push(`टूटे दण्ड (||): ${bd.brokenDandas}`);
+    if (bd.suspiciousMixedLatin) parts.push(`अंग्रेज़ी OCR गड़बड़ी: ${bd.suspiciousMixedLatin}`);
+    if (bd.replacementChars) parts.push(`करप्ट अक्षर (): ${bd.replacementChars}`);
+    document.getElementById("rev-matra-breakdown").textContent = parts.length
+      ? "पकड़ी गई त्रुटियाँ: " + parts.join(" • ")
+      : "कोई टूटी मात्रा नहीं मिली — टेक्स्ट पढ़ने के बाद सीधे Confirm & Push कर सकते हैं।";
+  }
+
+  function getFilteredReviewIndices() {
+    if (!edgeDraft) return [];
+    const q = (document.getElementById("revSearchShloka")?.value || "").trim().toLowerCase();
+    const onlyBroken = Boolean(document.getElementById("revOnlyBrokenChk")?.checked);
+    const perIssues = edgeDraft.diagnostics?.perShlokaIssues || [];
+    const out = [];
+    for (let i = 0; i < edgeDraft.shlokas.length; i++) {
+      const sh = edgeDraft.shlokas[i];
+      if (onlyBroken && !(perIssues[i] > 0)) continue;
+      if (q && !`${sh.verse || ""} ${sh.sanskrit || ""}`.toLowerCase().includes(q)) continue;
+      out.push(i);
+    }
+    return out;
+  }
+
+  function renderReviewShlokaPage() {
+    if (!edgeDraft) return;
+    const indices = getFilteredReviewIndices();
+    const totalPages = Math.max(1, Math.ceil(indices.length / REV_PAGE_SIZE));
+    revPage = Math.max(0, Math.min(revPage, totalPages - 1));
+    const slice = indices.slice(revPage * REV_PAGE_SIZE, (revPage + 1) * REV_PAGE_SIZE);
+    const perIssues = edgeDraft.diagnostics?.perShlokaIssues || [];
+
+    document.getElementById("revPageInfo").textContent =
+      `Showing ${slice.length} of ${indices.length} matching shloka(s) (Total: ${edgeDraft.shlokas.length}) • Page ${revPage + 1}/${totalPages}`;
+    document.getElementById("revPrevPageBtn").disabled = revPage <= 0;
+    document.getElementById("revNextPageBtn").disabled = revPage >= totalPages - 1;
+
+    const host = document.getElementById("revShlokaList");
+    host.innerHTML = slice.length
+      ? slice.map((idx) => {
+          const sh = edgeDraft.shlokas[idx];
+          const iss = perIssues[idx] || 0;
+          return `
+          <div class="soft-panel rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <strong style="color:var(--brand-accent);">Part 4 • #${escHtml(sh.verse || (idx + 1))}</strong>
+                ${sh.uid ? `<code>${escHtml(sh.uid)}</code>` : ''}
+                ${sh.masterVerified ? '<span class="badge-pill bg-emerald-100 text-emerald-800">👑 Master Verified</span>' : ''}
+                ${iss > 0 ? `<span class="badge-pill bg-amber-100 text-amber-800">${iss} Matra Issue(s)</span>` : '<span class="badge-pill bg-emerald-100 text-emerald-800">Clean</span>'}
+                ${sh.hindi ? '<span class="badge-pill bg-emerald-100 text-emerald-800">भावार्थ ✓</span>' : ''}
+              </div>
+              <button type="button" data-rev-del-idx="${idx}" class="text-[11px] font-semibold text-red-600 px-2 py-0.5 rounded soft-panel">Remove</button>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:var(--ink-muted);">Part 1 — शुद्ध मूल पाठ (Pure Text)</div>
+              <textarea data-rev-edit-idx="${idx}" data-rev-field="sanskrit" rows="2" placeholder="मूल श्लोक / चौपाई..." class="w-full px-3 py-2 rounded-lg text-xs leading-relaxed">${escHtml(sh.sanskrit || "")}</textarea>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:var(--ink-muted);">Part 2 — क्रॉस-चेक्ड भावार्थ (Hindi + English)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <textarea data-rev-edit-idx="${idx}" data-rev-field="hindi" rows="2" placeholder="हिन्दी भावार्थ (Master/OSS Agent से या मैन्युअल)..." class="w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed">${escHtml(sh.hindi || "")}</textarea>
+                <textarea data-rev-edit-idx="${idx}" data-rev-field="english" rows="2" placeholder="English Meaning..." class="w-full px-2.5 py-1.5 rounded-lg text-xs leading-relaxed">${escHtml(sh.english || "")}</textarea>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider" style="color:var(--ink-muted);">Part 3 &amp; 4 — भाषा • छंद/शैली • ग्रंथ प्रमाण • न्यूमेरिक नंबर</div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                <input data-rev-edit-idx="${idx}" data-rev-field="bhasha" value="${escHtml(sh.bhasha || "")}" placeholder="भाषा (अवधी/संस्कृत)" class="px-2 py-1.5 rounded-lg text-[11px]" />
+                <input data-rev-edit-idx="${idx}" data-rev-field="chhanda" value="${escHtml(sh.chhanda || "")}" placeholder="छंद (चौपाई/अनुष्टुप्)" class="px-2 py-1.5 rounded-lg text-[11px]" />
+                <input data-rev-edit-idx="${idx}" data-rev-field="shaili" value="${escHtml(sh.shaili || "")}" placeholder="शैली" class="px-2 py-1.5 rounded-lg text-[11px]" />
+                <input data-rev-edit-idx="${idx}" data-rev-field="provenance" value="${escHtml(sh.provenance || "")}" placeholder="ग्रंथ प्रमाण" class="px-2 py-1.5 rounded-lg text-[11px]" />
+                <input data-rev-edit-idx="${idx}" data-rev-field="verse" value="${escHtml(sh.verse || (idx + 1))}" placeholder="नंबर (0-9)" class="px-2 py-1.5 rounded-lg text-[11px] font-mono" />
+              </div>
+            </div>
+            ${sh.crossCheckNote ? `<div class="text-[11px] text-emerald-700 font-medium">✓ ${escHtml(sh.crossCheckNote)}</div>` : ''}
+          </div>`;
+        }).join("")
+      : '<div class="text-xs p-3" style="color:var(--ink-muted);">इस फ़िल्टर में कोई श्लोक नहीं मिला।</div>';
+  }
+
+  function openEdgeReviewGate(data) {
+    edgeDraft = {
+      bookId: data.bookId,
+      title: data.title,
+      language: data.language || "sanskrit-hindi",
+      chunkSize: data.chunkSize || 25,
+      sourceFile: data.sourceFile || "Book",
+      plan: data.plan,
+      diagnostics: data.diagnostics,
+      shlokas: data.shlokas || [],
+    };
+    edgeDraftBackupShlokas = null;
+    revPage = 0;
+
+    document.getElementById("rev-title").value = edgeDraft.title;
+    document.getElementById("rev-book-id").value = edgeDraft.bookId;
+    document.getElementById("rev-language").value = edgeDraft.language;
+    document.getElementById("rev-source-label").value = `Source: ${edgeDraft.sourceFile}`;
+    document.getElementById("revConfirmReadChk").checked = false;
+    document.getElementById("revOnlyBrokenChk").checked = false;
+    document.getElementById("revSearchShloka").value = "";
+    document.getElementById("revDiffBox").classList.add("hidden");
+    document.getElementById("revUndoMatraBtn").classList.add("hidden");
+    syncConfirmPushBtn();
+
+    const gate = document.getElementById("edgeReviewGate");
+    gate.classList.remove("hidden");
+    renderReviewPlanSummary();
+    renderReviewShlokaPage();
+    gate.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeEdgeReviewGate() {
+    edgeDraft = null;
+    edgeDraftBackupShlokas = null;
+    document.getElementById("edgeReviewGate").classList.add("hidden");
+  }
+
+  function syncConfirmPushBtn() {
+    const chk = document.getElementById("revConfirmReadChk");
+    const btn = document.getElementById("confirmEdgePushBtn");
+    const ok = Boolean(edgeDraft && edgeDraft.shlokas.length > 0 && chk?.checked);
+    btn.disabled = !ok;
+    btn.classList.toggle("opacity-50", !ok);
+    btn.classList.toggle("cursor-not-allowed", !ok);
+  }
+
+  document.getElementById("revConfirmReadChk")?.addEventListener("change", syncConfirmPushBtn);
+  document.getElementById("rejectEdgeDraftBtn")?.addEventListener("click", () => {
+    closeEdgeReviewGate();
+    showToast("Draft rejected — Cloudflare par kuch bhi save nahi hua.", "info");
+  });
+  document.getElementById("rejectEdgeDraftBtn2")?.addEventListener("click", () => {
+    closeEdgeReviewGate();
+    showToast("Draft rejected — Cloudflare par kuch bhi save nahi hua.", "info");
+  });
+  document.getElementById("revSearchShloka")?.addEventListener("input", () => { revPage = 0; renderReviewShlokaPage(); });
+  document.getElementById("revOnlyBrokenChk")?.addEventListener("change", () => { revPage = 0; renderReviewShlokaPage(); });
+  document.getElementById("revPrevPageBtn")?.addEventListener("click", () => { revPage--; renderReviewShlokaPage(); });
+  document.getElementById("revNextPageBtn")?.addEventListener("click", () => { revPage++; renderReviewShlokaPage(); });
+
+  document.getElementById("revShlokaList")?.addEventListener("input", (e) => {
+    const ta = e.target.closest("[data-rev-edit-idx]");
+    if (!ta || !edgeDraft) return;
+    const idx = Number(ta.dataset.revEditIdx);
+    const field = ta.dataset.revField || "sanskrit";
+    if (edgeDraft.shlokas[idx]) {
+      edgeDraft.shlokas[idx][field] = ta.value;
+    }
+  });
+
+  document.getElementById("revShlokaList")?.addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-rev-del-idx]");
+    if (!delBtn || !edgeDraft) return;
+    const idx = Number(delBtn.dataset.revDelIdx);
+    edgeDraft.shlokas.splice(idx, 1);
+    if (edgeDraft.diagnostics?.perShlokaIssues) edgeDraft.diagnostics.perShlokaIssues.splice(idx, 1);
+    renderReviewPlanSummary();
+    renderReviewShlokaPage();
+    syncConfirmPushBtn();
+    showToast("Shloka removed from draft", "info");
+  });
+
+  // Drive Book -> Step 1 Preview & Review (NO Cloudflare Write!)
+  document.getElementById("drive-list").addEventListener("click", async (e) => {
+    const prevBtn = e.target.closest("[data-drive-preview-id]");
+    if (!prevBtn) return;
+    prevBtn.disabled = true;
+    prevBtn.textContent = "Extracting...";
+    try {
+      const res = await api("/api/vedacipher/preview-drive/" + encodeURIComponent(prevBtn.dataset.drivePreviewId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: prevBtn.dataset.driveName }),
+      });
+      openEdgeReviewGate(res);
+      showToast(`Preview ready: ${res.shlokas.length} shlokas extracted (0 bytes sent to Cloudflare yet).`, "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      prevBtn.disabled = false;
+      prevBtn.textContent = "Preview & Review";
+    }
+  });
+
+  // Direct Upload / Paste -> Step 1 Preview & Review (NO Cloudflare Write!)
+  document.getElementById("previewUploadEdgeBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("previewUploadEdgeBtn");
+    const form = new FormData();
+    form.append("title", document.getElementById("vp-title").value || "");
+    form.append("text", document.getElementById("vp-text").value || "");
+    const fi = document.getElementById("vp-file");
+    if (fi.files && fi.files.length > 0) form.append("file", fi.files[0]);
+
+    btn.disabled = true;
+    btn.textContent = "Extracting Preview...";
+    try {
+      const res = await api("/api/vedacipher/preview-upload", { method: "POST", body: form });
+      openEdgeReviewGate(res);
+      showToast(`Preview ready: ${res.shlokas.length} shlokas (Read & Confirm before push).`, "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Preview & Review (Edge)";
+    }
+  });
+
+  // 1) Instant ₹0 Deterministic Matra Repair inside Pre-Sync Review Gate (ZERO AI)
+  document.getElementById("revAutoFixMatraBtn")?.addEventListener("click", async () => {
+    if (!edgeDraft || !edgeDraft.shlokas.length) return;
+    const btn = document.getElementById("revAutoFixMatraBtn");
+    const origLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Fixing Matras...";
+    try {
+      edgeDraftBackupShlokas = edgeDraft.shlokas.map((s) => ({ ...s }));
+      const res = await api("/api/vedacipher/matra-agent/repair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shlokas: edgeDraft.shlokas }),
+      });
+      edgeDraft.shlokas = res.shlokas;
+      edgeDraft.diagnostics = res.diagnostics;
+      document.getElementById("revUndoMatraBtn").classList.remove("hidden");
+
+      const diffBox = document.getElementById("revDiffBox");
+      const changedDiffs = (res.diffs || []).filter((d) => d.changed);
+      diffBox.classList.remove("hidden");
+      diffBox.innerHTML = changedDiffs.length > 0
+        ? `<div class="text-xs font-bold text-emerald-700">✓ ${changedDiffs.length} श्लोकों की मात्राएँ Instant ₹0 Rules से सुधारी गईं (No AI) — Before / After जाँचें:</div>` +
+          changedDiffs.slice(0, 12).map((d) => `
+            <div class="surface-card rounded-lg p-2 text-[11px] space-y-1">
+              <div class="font-bold">Shloka #${escHtml(d.verse)} ${d.rules ? "• " + escHtml(d.rules.join(", ")) : ""}</div>
+              <div class="text-red-600 line-through">${escHtml(d.before.slice(0, 220))}</div>
+              <div class="text-emerald-700 font-medium">${escHtml(d.after.slice(0, 220))}</div>
+            </div>`).join("")
+        : '<div class="text-xs font-semibold text-emerald-700">✓ सभी मात्राएँ पहले से शुद्ध हैं — किसी बदलाव की आवश्यकता नहीं।</div>';
+
+      renderReviewPlanSummary();
+      renderReviewShlokaPage();
+      showToast(`Instant Matra Fix done: ${res.totalChanged} shloka(s) repaired (₹0)!`, "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origLabel;
+    }
+  });
+
+  // 2) Open-Source AI Agent inside Pre-Sync Review Gate (Current visible page up to 10 shlokas — Matra + Bhavarth)
+  document.getElementById("revOssAgentBtn")?.addEventListener("click", async () => {
+    if (!edgeDraft || !edgeDraft.shlokas.length) return;
+    const btn = document.getElementById("revOssAgentBtn");
+    const origLabel = btn.textContent;
+    const task = document.getElementById("revOssTaskSelect")?.value || "matra_and_bhavarth";
+    const visibleIndices = getFilteredReviewIndices().slice(revPage * REV_PAGE_SIZE, revPage * REV_PAGE_SIZE + 10);
+    if (!visibleIndices.length) { showToast("Is page par koi shloka nahi hai.", "info"); return; }
+
+    btn.disabled = true;
+    btn.textContent = "Open-Source Agent Running...";
+    try {
+      edgeDraftBackupShlokas = edgeDraft.shlokas.map((s) => ({ ...s }));
+      const res = await api("/api/vedacipher/oss-agent/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          task,
+          indices: visibleIndices,
+          shlokas: edgeDraft.shlokas,
+        }),
+      });
+      edgeDraft.shlokas = res.shlokas;
+      edgeDraft.diagnostics = res.diagnostics;
+      document.getElementById("revUndoMatraBtn").classList.remove("hidden");
+
+      const diffBox = document.getElementById("revDiffBox");
+      diffBox.classList.remove("hidden");
+      diffBox.innerHTML =
+        `<div class="text-xs font-bold text-emerald-700">🦙 Open-Source Agent (${escHtml(res.provider)} / ${escHtml(res.model)}): ${res.processedCount} श्लोक प्रोसेस • ${res.totalChanged} मात्रा सुधार • ${res.bhavarthAdded} भावार्थ निकाले गए:</div>` +
+        (res.diffs || []).slice(0, 10).map((d) => `
+          <div class="surface-card rounded-lg p-2 text-[11px] space-y-1">
+            <div class="font-bold">Shloka #${escHtml(d.verse)} ${d.bhasha ? "• " + escHtml(d.bhasha) : ""} ${d.chhanda ? "• " + escHtml(d.chhanda) : ""}</div>
+            ${d.changed ? `<div class="text-red-600 line-through">${escHtml(d.before.slice(0, 180))}</div><div class="text-emerald-700 font-medium">${escHtml(d.after.slice(0, 180))}</div>` : ''}
+            ${d.hindi ? `<div><strong>भावार्थ:</strong> ${escHtml(d.hindi.slice(0, 220))}</div>` : ''}
+            ${d.english ? `<div style="color:var(--ink-muted);"><strong>English:</strong> ${escHtml(d.english.slice(0, 200))}</div>` : ''}
+          </div>`).join("");
+
+      renderReviewPlanSummary();
+      renderReviewShlokaPage();
+      showToast(`Open-Source Agent (${res.model}): ${res.bhavarthAdded} bhavarth & ${res.totalChanged} matras updated!`, "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origLabel;
+    }
+  });
+  document.getElementById("revUndoMatraBtn")?.addEventListener("click", () => {
+    if (!edgeDraft || !edgeDraftBackupShlokas) return;
+    edgeDraft.shlokas = edgeDraftBackupShlokas;
+    edgeDraftBackupShlokas = null;
+    document.getElementById("revUndoMatraBtn").classList.add("hidden");
+    document.getElementById("revDiffBox").classList.add("hidden");
+    renderReviewShlokaPage();
+    showToast("Matra repair undone — original text restored.", "info");
+  });
+
+  // 3) 👑 Master Agent inside Pre-Sync Review Gate (Collaborates with Agent 1 + Agent 2 -> 4-Part Structured Format)
+  document.getElementById("revMasterAgentBtn")?.addEventListener("click", async () => {
+    if (!edgeDraft || !edgeDraft.shlokas.length) return;
+    const btn = document.getElementById("revMasterAgentBtn");
+    const origLabel = btn.textContent;
+    const visibleIndices = getFilteredReviewIndices().slice(revPage * REV_PAGE_SIZE, revPage * REV_PAGE_SIZE + 10);
+    if (!visibleIndices.length) { showToast("Is page par koi shloka nahi hai.", "info"); return; }
+
+    btn.disabled = true;
+    btn.textContent = "👑 Master Agent Cross-Checking...";
+    try {
+      edgeDraftBackupShlokas = edgeDraft.shlokas.map((s) => ({ ...s }));
+      const res = await api("/api/vedacipher/master-agent/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookId: document.getElementById("rev-book-id").value.trim() || edgeDraft.bookId,
+          bookTitle: document.getElementById("rev-title").value.trim() || edgeDraft.title,
+          indices: visibleIndices,
+          shlokas: edgeDraft.shlokas,
+          useOpenSourceAgent: true,
+        }),
+      });
+      edgeDraft.shlokas = res.shlokas;
+      edgeDraft.diagnostics = res.diagnostics;
+      document.getElementById("revUndoMatraBtn").classList.remove("hidden");
+
+      const r = res.report;
+      const diffBox = document.getElementById("revDiffBox");
+      diffBox.classList.remove("hidden");
+      diffBox.innerHTML =
+        `<div class="text-xs font-bold text-emerald-700">👑 Master Agent Complete (${escHtml(r.ossProvider)} • ${escHtml(r.ossModel)}): ${r.processedCount} श्लोक 4-Part फॉर्मेट में तैयार • Matra Fixes: ${r.matraFixesTotal} • भावार्थ: ${r.bhavarthCrossChecked} • Hindi अंक→Math: ${r.numericConvertedCount} • Removed: Author(${r.authorLinesRemoved || 0}), Pub/Copyright(${r.publicationLinesRemoved || 0}), Junk(${(r.junkLinesRemoved || 0) + (r.junkEntriesDropped || 0)})</div>` +
+        (r.items || []).slice(0, 10).map((it) => `
+          <div class="surface-card rounded-lg p-2 text-[11px] space-y-0.5">
+            <div class="font-bold">#${escHtml(it.verse)} • <code>${escHtml(it.uid)}</code> • ${escHtml(it.bhasha)} • ${escHtml(it.chhanda)}</div>
+            <div style="color:var(--ink-muted);">${escHtml(it.provenance)} — ${escHtml(it.crossCheckNote)}</div>
+          </div>`).join("");
+
+      renderReviewPlanSummary();
+      renderReviewShlokaPage();
+      showToast(`Master Agent done: ${r.processedCount} shlokas structured in 4-part format!`, "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origLabel;
+    }
+  });
+
+  // Step 2A: Clicking Confirm opens the Double-Confirmation Approval Modal Popup (prevents accidental push!)
+  function openFinalApproveModal() {
+    if (!edgeDraft || !edgeDraft.shlokas.length) return;
+    const title = document.getElementById("rev-title").value.trim() || edgeDraft.title;
+    const bookId = document.getElementById("rev-book-id").value.trim() || edgeDraft.bookId;
+    const total = edgeDraft.shlokas.length;
+    const masterCount = edgeDraft.shlokas.filter((s) => s.masterVerified).length;
+    const bhavarthCount = edgeDraft.shlokas.filter((s) => s.hindi && String(s.hindi).trim().length > 0).length;
+    const chunks = Math.max(1, Math.ceil(total / (edgeDraft.chunkSize || 25)));
+    const firstUid = edgeDraft.shlokas[0]?.uid || `vf_${bookId}_1_0001`;
+
+    document.getElementById("finalApproveSummary").innerHTML = `
+      <div><strong>ग्रंथ का नाम:</strong> ${escHtml(title)} (<code>${escHtml(bookId)}</code>)</div>
+      <div><strong>कुल श्लोक / चौपाई:</strong> ${total} (R2 Chunks: ${chunks})</div>
+      <div><strong>4-Part Master Verified:</strong> ${masterCount}/${total} • <strong>भावार्थ सहित:</strong> ${bhavarthCount}/${total}</div>
+      <div><strong>Sample Unique ID:</strong> <code>${escHtml(firstUid)}</code> (Numeric Math Index 0-9)</div>
+      <div class="text-emerald-700 font-semibold pt-1">✓ यही 4-Part फॉर्मेट Cloudflare R2 + D1 + KV में सेव होगा ताकि Main App तुरंत पढ़ सके।</div>
+    `;
+    document.getElementById("finalApproveModal").classList.remove("hidden");
+  }
+
+  function closeFinalApproveModal() {
+    document.getElementById("finalApproveModal").classList.add("hidden");
+  }
+
+  document.getElementById("confirmEdgePushBtn")?.addEventListener("click", openFinalApproveModal);
+  document.getElementById("closeApproveModalBtn")?.addEventListener("click", closeFinalApproveModal);
+  document.getElementById("cancelApproveModalBtn")?.addEventListener("click", closeFinalApproveModal);
+  document.getElementById("finalApproveModal")?.addEventListener("click", (e) => {
+    if (e.target && e.target.id === "finalApproveModal") closeFinalApproveModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !document.getElementById("finalApproveModal")?.classList.contains("hidden")) {
+      closeFinalApproveModal();
+    }
+  });
+
+  // Step 2B: Second Explicit Approval inside Popup -> Actually Push 4-Part Data to Cloudflare R2 + D1 + KV
+  document.getElementById("executeFinalPushBtn")?.addEventListener("click", async () => {
+    if (!edgeDraft || !edgeDraft.shlokas.length) return;
+    const execBtn = document.getElementById("executeFinalPushBtn");
+    const title = document.getElementById("rev-title").value.trim() || edgeDraft.title;
+    const bookId = document.getElementById("rev-book-id").value.trim() || edgeDraft.bookId;
+    const language = document.getElementById("rev-language").value.trim() || "sanskrit-hindi";
+
+    execBtn.disabled = true;
+    execBtn.textContent = "Cloudflare में सेव हो रहा है...";
+    try {
+      const res = await api("/api/vedacipher/confirm-push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookId,
+          title,
+          language,
+          chunkSize: edgeDraft.chunkSize || 25,
+          shlokas: edgeDraft.shlokas,
+        }),
+      });
+      const r = res.result;
+      closeFinalApproveModal();
+      showToast(`Final Approved & Synced "${r.title}": ${r.totalShlokas} shlokas -> ${r.totalChunks} R2 chunks, D1:${r.d1Indexed}, KV:${r.kvIndexed} (${r.savingsPercent}% saved)`, "success");
+      closeEdgeReviewGate();
+      await Promise.all([loadAudit(), loadD1Books()]);
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      execBtn.disabled = false;
+      execBtn.textContent = "✓ हाँ, Final Approve & Push करें";
+    }
+  });
+
+  // ==================== TAB 6: STANDALONE INSTANT MATRA + OPEN-SOURCE AGENT ====================
+  document.getElementById("agentRunRulesBtn")?.addEventListener("click", async () => {
+    const inp = document.getElementById("matraInputText").value;
+    if (!inp.trim()) { showToast("Pehle tooti matra wala text paste karein.", "danger"); return; }
+    const btn = document.getElementById("agentRunRulesBtn");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Fixing...";
+    try {
+      const res = await api("/api/vedacipher/matra-agent/repair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: inp }),
+      });
+      const r = res.result;
+      document.getElementById("matraOutputText").value = r.repaired;
+      document.getElementById("agentBhavarthBox").classList.add("hidden");
+      const rulesStr = (r.appliedRules || []).join(" • ");
+      document.getElementById("agentReportBox").innerHTML = `
+        <div class="p-2.5 rounded-xl ${r.changed ? "bg-emerald-100 text-emerald-800" : "soft-panel"} space-y-1">
+          <div class="font-bold">${r.changed ? `✓ ₹0 Instant Fix (${r.fixesApplied} सुधार)` : "✓ टेक्स्ट पहले से शुद्ध है"} • Issues: ${r.beforeReport.totalIssues} &rarr; ${r.afterReport.totalIssues}</div>
+          ${rulesStr ? `<div class="text-[11px]">${escHtml(rulesStr)}</div>` : ""}
+        </div>`;
+      showToast(r.changed ? "Matras repaired (₹0 Rules)!" : "No broken matras found.", "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+
+  document.getElementById("agentRunOssBtn")?.addEventListener("click", async () => {
+    const inp = document.getElementById("matraInputText").value;
+    if (!inp.trim()) { showToast("Pehle Sanskrit/Hindi/Awadhi shloka paste karein.", "danger"); return; }
+    const btn = document.getElementById("agentRunOssBtn");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Open-Source Running...";
+    try {
+      const res = await api("/api/vedacipher/oss-agent/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: "matra_and_bhavarth", text: inp }),
+      });
+      const r = res.result;
+      document.getElementById("matraOutputText").value = r.repaired;
+
+      const bhBox = document.getElementById("agentBhavarthBox");
+      bhBox.classList.remove("hidden");
+      const meta = [r.bhasha, r.chhanda, r.shaili].filter(Boolean).join(" • ");
+      bhBox.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <strong style="color:var(--brand-accent);">🦙 Open-Source भावार्थ (${escHtml(res.provider)} • ${escHtml(res.model)})</strong>
+          ${meta ? `<span class="text-[11px]" style="color:var(--ink-muted);">${escHtml(meta)}</span>` : ""}
+        </div>
+        ${r.hindi ? `<div><strong>हिन्दी भावार्थ:</strong> ${escHtml(r.hindi)}</div>` : ""}
+        ${r.english ? `<div style="color:var(--ink-muted);"><strong>English:</strong> ${escHtml(r.english)}</div>` : ""}
+      `;
+
+      document.getElementById("agentReportBox").innerHTML = `
+        <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-800 space-y-1">
+          <div class="font-bold">✓ Matra Issues: ${r.beforeReport.totalIssues} &rarr; ${r.afterReport.totalIssues} • ${escHtml(r.note || "Processed")}</div>
+        </div>`;
+      showToast(`Open-Source Agent (${res.model}) done!`, "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+  document.getElementById("agentRunMasterBtn")?.addEventListener("click", async () => {
+    const inp = document.getElementById("matraInputText").value;
+    if (!inp.trim()) { showToast("Pehle koi shloka ya chaupai paste karein.", "danger"); return; }
+    const btn = document.getElementById("agentRunMasterBtn");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "👑 Master Checking...";
+    try {
+      const res = await api("/api/vedacipher/master-agent/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: inp, useOpenSourceAgent: true }),
+      });
+      const it = res.item;
+      if (!it) {
+        document.getElementById("matraOutputText").value = "";
+        document.getElementById("agentBhavarthBox").classList.add("hidden");
+        document.getElementById("agentReportBox").innerHTML =
+          '<div class="p-2.5 rounded-xl bg-amber-100 text-amber-800 font-bold">✓ पूरा टेक्स्ट Author / Publication / Copyright / Junk था — Master Agent ने इसे हटा दिया!</div>';
+        showToast("Copyright/Author/Junk content stripped!", "success");
+        return;
+      }
+      document.getElementById("matraOutputText").value = it.sanskrit;
+      const bhBox = document.getElementById("agentBhavarthBox");
+      bhBox.classList.remove("hidden");
+      bhBox.innerHTML = `
+        <div class="font-bold" style="color:var(--brand-accent);">👑 Master Agent 4-Part Output • <code>${escHtml(it.uid)}</code></div>
+        <div><strong>Part 1 (शुद्ध पाठ):</strong> ${escHtml(it.sanskrit)}</div>
+        <div><strong>Part 2 (भावार्थ):</strong> ${escHtml(it.hindi || "(Open-Source Agent configure hone par auto-bhavarth aayega)")} ${it.english ? `<br><span style="color:var(--ink-muted);">${escHtml(it.english)}</span>` : ""}</div>
+        <div><strong>Part 3 (भाषा • छंद • शैली • प्रमाण):</strong> ${escHtml(it.bhasha)} • ${escHtml(it.chhanda)} • ${escHtml(it.shaili)} • ${escHtml(it.provenance)}</div>
+        <div><strong>Part 4 (न्यूमेरिक नंबर):</strong> #${escHtml(it.verse)} (Order: ${it.numericOrder})</div>
+      `;
+      document.getElementById("agentReportBox").innerHTML =
+        `<div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold">✓ ${escHtml(it.crossCheckNote)}</div>`;
+      showToast("Master Agent 4-Part verification complete!", "success");
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+
+  document.getElementById("agentLoadSampleBtn")?.addEventListener("click", () => {
+    document.getElementById("matraInputText").value =
+      "िप्रय िकसान — कर्मण्येवाधिकारस्ते मा फल ेषु कदाचन | मा कर्मफलह ेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मण ि || अानन्द और का ेमल क ीी कथाा म ें धर्म ः रक्षत ि ।।";
+  });
+  document.getElementById("agentCopyOutputBtn")?.addEventListener("click", () => {
+    const out = document.getElementById("matraOutputText").value;
+    if (out) copyText(out);
+  });
+
+  // Live Cloudflare D1 + R2 Saved Books Reader
+  let activeD1Book = null;
+  let activeD1ChunkIdx = 0;
+
+  async function loadD1Books() {
+    try {
+      const { books } = await api("/api/vedacipher/d1/books");
+      const badge = document.getElementById("navD1BooksBadge");
+      if (badge) badge.textContent = String((books || []).length);
+      const host = document.getElementById("d1-books-list");
+      if (!host) return;
+      host.innerHTML = books && books.length
+        ? books.map((b) => `
+          <div class="soft-panel rounded-xl p-3 flex items-center justify-between gap-3 flex-wrap">
+            <div class="min-w-0">
+              <div class="font-bold text-xs">${escHtml(b.title)} <code class="ml-1">${escHtml(b.bookId)}</code></div>
+              <div class="text-[11px]" style="color:var(--ink-muted);">${b.totalShlokas} shlokas • ${b.totalChunks} R2 chunks • ${fmtBytes(b.encryptedBytes)} • ${new Date(b.updatedAt).toLocaleString()}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-d1-read-book="${escHtml(b.bookId)}" data-d1-read-title="${escHtml(b.title)}" data-d1-read-chunks="${b.totalChunks}" class="neon-primary-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Read Chunks</button>
+              <button type="button" data-d1-del-book="${escHtml(b.bookId)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold soft-panel text-red-600">Delete</button>
+            </div>
+          </div>`).join("")
+        : '<div class="text-xs" style="color:var(--ink-muted);">Cloudflare D1 mein abhi koi book save nahi hai.</div>';
+    } catch (_) {}
+  }
+
+  async function openD1BookChunk(bookId, title, totalChunks, chunkIdx) {
+    activeD1Book = { bookId, title, totalChunks };
+    activeD1ChunkIdx = Math.max(0, Math.min(chunkIdx, Math.max(0, totalChunks - 1)));
+    const wrap = document.getElementById("d1-chunk-reader-wrap");
+    wrap.classList.remove("hidden");
+    document.getElementById("d1ChunkReaderTitle").textContent = `${title} — Chunk ${activeD1ChunkIdx + 1}/${totalChunks} (Decrypting from R2...)`;
+    document.getElementById("d1ChunkReaderBody").textContent = "Loading...";
+    try {
+      const { chunk } = await api(`/api/vedacipher/d1/books/${encodeURIComponent(bookId)}/chunk/${activeD1ChunkIdx}`);
+      document.getElementById("d1ChunkReaderTitle").textContent = `${title} — Chunk ${activeD1ChunkIdx + 1}/${chunk.totalChunks || totalChunks} (${chunk.shlokas?.length || 0} shlokas)`;
+      document.getElementById("d1ChunkReaderBody").textContent = (chunk.shlokas || [])
+        .map((s, i) => `[#${s.verse || (i + 1)}]\n${s.sanskrit || s.hindi || s.english || ""}`)
+        .join("\n\n---\n\n");
+    } catch (err) {
+      document.getElementById("d1ChunkReaderBody").textContent = err.message;
+      showToast(err.message, "danger");
+    }
+  }
+
+  document.getElementById("d1-books-list")?.addEventListener("click", async (e) => {
+    const readBtn = e.target.closest("[data-d1-read-book]");
+    if (readBtn) {
+      await openD1BookChunk(readBtn.dataset.d1ReadBook, readBtn.dataset.d1ReadTitle, Number(readBtn.dataset.d1ReadChunks || 1), 0);
+      return;
+    }
+    const delBtn = e.target.closest("[data-d1-del-book]");
+    if (delBtn) {
+      if (!confirm(`Delete "${delBtn.dataset.d1DelBook}" from Cloudflare D1 and R2?`)) return;
+      delBtn.disabled = true;
+      try {
+        await api("/api/vedacipher/d1/books/" + encodeURIComponent(delBtn.dataset.d1DelBook), { method: "DELETE" });
+        showToast("Book deleted from D1 & R2", "success");
+        await loadD1Books();
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+  });
+  document.getElementById("d1ChunkPrevBtn")?.addEventListener("click", () => {
+    if (activeD1Book && activeD1ChunkIdx > 0) openD1BookChunk(activeD1Book.bookId, activeD1Book.title, activeD1Book.totalChunks, activeD1ChunkIdx - 1);
+  });
+  document.getElementById("d1ChunkNextBtn")?.addEventListener("click", () => {
+    if (activeD1Book && activeD1ChunkIdx + 1 < activeD1Book.totalChunks) openD1BookChunk(activeD1Book.bookId, activeD1Book.title, activeD1Book.totalChunks, activeD1ChunkIdx + 1);
+  });
+  document.getElementById("d1ChunkCloseBtn")?.addEventListener("click", () => document.getElementById("d1-chunk-reader-wrap").classList.add("hidden"));
+  document.getElementById("refreshD1BooksBtn")?.addEventListener("click", async () => { await loadD1Books(); showToast("D1 books refreshed", "success"); });
+
+  // Main App Saved Scripture Archive (D1 ai_response_cache)
+  async function loadD1AiCache() {
+    try {
+      const q = (document.getElementById("d1AiSearchInput")?.value || "").trim();
+      const { items } = await api("/api/vedacipher/d1/ai-cache?limit=50&q=" + encodeURIComponent(q));
+      const host = document.getElementById("d1-ai-cache-list");
+      if (!host) return;
+      host.innerHTML = items && items.length
+        ? items.map((it) => `
+          <div class="soft-panel rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold truncate">${escHtml(it.queryPreview || it.cacheKey)}</div>
+              <div class="text-[11px]" style="color:var(--ink-muted);">${escHtml(it.language)} • ${escHtml(it.depth)} • Hits: ${it.hits} ${it.isR2Overflow ? "• R2 Overflow" : "• D1"}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-ai-read-key="${escHtml(it.cacheKey)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold soft-panel">Read Full</button>
+              <button type="button" data-ai-del-key="${escHtml(it.cacheKey)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold soft-panel text-red-600">Delete</button>
+            </div>
+          </div>`).join("")
+        : '<div class="text-xs" style="color:var(--ink-muted);">D1 archive mein abhi koi saved answer nahi mila.</div>';
+    } catch (_) {}
+  }
+
+  document.getElementById("d1-ai-cache-list")?.addEventListener("click", async (e) => {
+    const readBtn = e.target.closest("[data-ai-read-key]");
+    if (readBtn) {
+      const wrap = document.getElementById("d1-ai-reader-wrap");
+      wrap.classList.remove("hidden");
+      document.getElementById("d1AiReaderTitle").textContent = "Loading saved record...";
+      document.getElementById("d1AiReaderBody").textContent = "Loading...";
+      try {
+        const { item } = await api("/api/vedacipher/d1/ai-cache/item?key=" + encodeURIComponent(readBtn.dataset.aiReadKey));
+        document.getElementById("d1AiReaderTitle").textContent = `${item.queryPreview} (Hits: ${item.hits})`;
+        document.getElementById("d1AiReaderBody").textContent = item.parsedJson
+          ? JSON.stringify(item.parsedJson, null, 2)
+          : item.answer;
+      } catch (err) {
+        document.getElementById("d1AiReaderBody").textContent = err.message;
+      }
+      return;
+    }
+    const delBtn = e.target.closest("[data-ai-del-key]");
+    if (delBtn) {
+      delBtn.disabled = true;
+      try {
+        await api("/api/vedacipher/d1/ai-cache/item?key=" + encodeURIComponent(delBtn.dataset.aiDelKey), { method: "DELETE" });
+        showToast("Deleted saved entry from D1", "success");
+        await loadD1AiCache();
+      } catch (err) {
+        showToast(err.message, "danger");
+      }
+    }
+  });
+  document.getElementById("d1AiReaderCloseBtn")?.addEventListener("click", () => document.getElementById("d1-ai-reader-wrap").classList.add("hidden"));
+  document.getElementById("refreshD1AiCacheBtn")?.addEventListener("click", async () => { await loadD1AiCache(); showToast("Saved archive refreshed", "success"); });
+  document.getElementById("d1AiSearchInput")?.addEventListener("input", () => { void loadD1AiCache(); });
+
+
+  // ==================== SHARE CARD DEITY GALLERY (DRIVE / UPLOAD -> R2 + D1) ====================
+  let deityPresetsCache = [];
+
+  function applyDeityPreset(presetId) {
+    const p = deityPresetsCache.find((x) => x.deityId === presetId);
+    if (p) {
+      document.getElementById("deity-id-input").value = p.deityId;
+      document.getElementById("deity-name-hi").value = p.nameHi;
+      document.getElementById("deity-name-en").value = p.nameEn;
+      document.getElementById("deity-keywords").value = p.keywords;
+      document.getElementById("deity-primary-chk").checked = Boolean(p.isPrimary);
+    } else if (presetId === "custom") {
+      document.getElementById("deity-id-input").value = "";
+      document.getElementById("deity-name-hi").value = "";
+      document.getElementById("deity-name-en").value = "";
+      document.getElementById("deity-keywords").value = "";
+      document.getElementById("deity-primary-chk").checked = false;
+    }
+  }
+
+  document.getElementById("deity-preset-select")?.addEventListener("change", (e) => {
+    applyDeityPreset(e.target.value);
+  });
+
+  async function loadDeities() {
+    try {
+      const data = await api("/api/vedacipher/deities");
+      deityPresetsCache = data.presets || [];
+      if (!document.getElementById("deity-keywords").value) {
+        applyDeityPreset(document.getElementById("deity-preset-select").value || "mahadev");
+      }
+      const list = data.deities || [];
+      document.getElementById("deity-count-pill").textContent = `${list.length} Deities Live`;
+      const host = document.getElementById("deity-synced-list");
+      host.innerHTML = list.length
+        ? list.map((d) => `
+          <div class="surface-card rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold flex items-center gap-1.5 flex-wrap">
+                <span>${escHtml(d.nameHi)}</span>
+                ${d.isPrimary ? '<span class="badge-pill bg-emerald-100 text-emerald-800">Primary</span>' : ''}
+              </div>
+              <div class="text-[11px] truncate" style="color: var(--ink-muted);"><code>${escHtml(d.r2Key)}</code> • ${fmtBytes(d.bytes)}</div>
+            </div>
+            <button type="button" data-del-deity="${escHtml(d.deityId)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold soft-panel text-red-600 shrink-0">Delete</button>
+          </div>`).join("")
+        : '<div class="text-xs" style="color: var(--ink-muted);">Abhi koi Bhagwan photo sync nahi hui hai. Google Drive se pull karein ya direct upload karein.</div>';
+    } catch (_) {}
+  }
+
+  document.getElementById("refreshDeitiesBtn")?.addEventListener("click", async () => {
+    await loadDeities();
+    showToast("Deity gallery refreshed", "success");
+  });
+
+  document.getElementById("syncDeityFromDriveBtn")?.addEventListener("click", async () => {
+    const fileId = document.getElementById("deity-drive-file").value;
+    if (!fileId) { showToast("Pehle Google Drive se koi image select karein.", "danger"); return; }
+    const btn = document.getElementById("syncDeityFromDriveBtn");
+    btn.disabled = true;
+    btn.textContent = "Syncing to R2+D1...";
+    try {
+      const res = await api("/api/vedacipher/deities/sync-drive/" + encodeURIComponent(fileId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          deityId: document.getElementById("deity-id-input").value,
+          nameHi: document.getElementById("deity-name-hi").value,
+          nameEn: document.getElementById("deity-name-en").value,
+          keywords: document.getElementById("deity-keywords").value,
+          isPrimary: document.getElementById("deity-primary-chk").checked,
+        }),
+      });
+      showToast(`Synced ${res.deity.nameHi} -> R2 + D1!`, "success");
+      await loadDeities();
+      await loadAudit();
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Pull Drive Photo -> R2+D1";
+    }
+  });
+
+  document.getElementById("uploadDeityDirectBtn")?.addEventListener("click", async () => {
+    const fileInput = document.getElementById("deity-upload-file");
+    if (!fileInput.files || !fileInput.files.length) { showToast("Pehle PNG/JPG/WebP photo select karein.", "danger"); return; }
+    const btn = document.getElementById("uploadDeityDirectBtn");
+    const form = new FormData();
+    form.append("file", fileInput.files[0]);
+    form.append("deityId", document.getElementById("deity-id-input").value);
+    form.append("nameHi", document.getElementById("deity-name-hi").value);
+    form.append("nameEn", document.getElementById("deity-name-en").value);
+    form.append("keywords", document.getElementById("deity-keywords").value);
+    form.append("isPrimary", document.getElementById("deity-primary-chk").checked ? "true" : "false");
+
+    btn.disabled = true;
+    btn.textContent = "Uploading...";
+    try {
+      const res = await api("/api/vedacipher/deities/upload", { method: "POST", body: form });
+      fileInput.value = "";
+      showToast(`Uploaded ${res.deity.nameHi} -> R2 + D1!`, "success");
+      await loadDeities();
+      await loadAudit();
+    } catch (err) {
+      showToast(err.message, "danger");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Upload Photo -> R2+D1";
+    }
+  });
+
+  document.getElementById("deity-synced-list")?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-del-deity]");
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      await api("/api/vedacipher/deities/" + encodeURIComponent(btn.dataset.delDeity), { method: "DELETE" });
+      showToast("Deity photo removed from R2 & D1", "success");
+      await loadDeities();
+    } catch (err) {
+      showToast(err.message, "danger");
+    }
+  });
+
+  document.getElementById("deity-upload-file")?.addEventListener("click", () => {
+    suppressAutoLock = true;
+    setTimeout(() => { suppressAutoLock = false; }, 20000);
+  });
+
+  initSession();
+
+})();
+</script>
+</body>
+</html>

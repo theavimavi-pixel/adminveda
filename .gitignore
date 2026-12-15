@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+data
+*.traineddata
+.wrangler
+.dev.vars
+*.log

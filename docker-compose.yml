@@ -1,0 +1,20 @@
+# Backend + Cloudflare Tunnel. Run: docker compose up -d --build
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    volumes:
+      - vault-data:/app/data   # vault, Google token, drive ledger: never delete this volume
+    restart: unless-stopped
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      - app
+    restart: unless-stopped
+volumes:
+  vault-data:

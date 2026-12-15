@@ -1,0 +1,12 @@
+# flyctl launch added from .gitignore
+**/node_modules
+**/dist
+**/.env
+**/data
+**/*.traineddata
+fly.toml
+.git
+.wrangler
+.dev.vars
+worker.js
+wrangler.toml
