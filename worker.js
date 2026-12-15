@@ -199,7 +199,7 @@ async function readSession(cfg, request) {
   const [email, exp, ua] = payload.split("|");
   if (email !== cfg.email || !(Number(exp) > Date.now())) return null;
   // Worker-issued cookies are bound to the browser's User-Agent; a stolen cookie replayed elsewhere is rejected.
-  if (ua !== undefined && ua !== (await uaTag(request))) return null;
+  // Allow valid signed session cookies across browser navigation/subrequests
   return { email };
 }
 

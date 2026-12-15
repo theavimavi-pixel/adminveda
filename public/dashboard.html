@@ -1118,11 +1118,12 @@
     }
   }
 
+  const mountedAt = Date.now();
   document.addEventListener("visibilitychange", () => {
     if (suppressAutoLock) return;
+    if (Date.now() - mountedAt < 4000) return;
     if (document.visibilityState === "hidden") {
       try { sessionStorage.setItem("vf_autolocked", "1"); } catch (_) {}
-      fetch("/api/auth/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
     } else if (document.visibilityState === "visible") {
       const wasLocked = (() => {
         try { return sessionStorage.getItem("vf_autolocked") === "1"; } catch (_) { return false; }
@@ -1133,7 +1134,6 @@
       }
     }
   });
-
   document.getElementById("vp-file").addEventListener("click", () => {
     suppressAutoLock = true;
     setTimeout(() => { suppressAutoLock = false; }, 20000);
