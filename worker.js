@@ -373,14 +373,18 @@ async function handleApi(request, env, url) {
 
   // Everything else needs the Node backend.
   const isGoogleCallback = request.method === "GET" && path === "/api/google/callback"; // arrives from Google without our cookie; the backend checks its one-time state
-  if (!isGoogleCallback && !(await readSession(cfg, request))) return json({ error: "Founder authentication required" }, 401);
+  const session = isGoogleCallback ? null : await readSession(cfg, request);
+  if (!isGoogleCallback && !session) return json({ error: "Founder authentication required" }, 401);
   if (!PROXY_PREFIXES.some((p) => path === p || path.startsWith(p + "/"))) return json({ error: "Not found" }, 404);
   if (env.BACKEND_URL) {
     const target = new URL(url.pathname + url.search, env.BACKEND_URL);
     const headers = new Headers(request.headers);
     headers.set("X-Forwarded-For", clientIp(request));
     headers.set("X-Forwarded-Proto", "https");
-    if (env.PROXY_SECRET) headers.set("X-Proxy-Secret", env.PROXY_SECRET);
+    if (env.PROXY_SECRET) {
+      headers.set("X-Proxy-Secret", env.PROXY_SECRET);
+      if (session?.email) headers.set("X-Founder-Email", session.email);
+    }
     const upstream = await fetch(new Request(target, { method: request.method, headers, body: request.body, redirect: "manual" }));
     const out = new Response(upstream.body, upstream);
     out.headers.delete("Set-Cookie");

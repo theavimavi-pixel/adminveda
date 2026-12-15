@@ -73,6 +73,19 @@ export function clearFounderSessionCookie(res: Response): void {
 }
 
 export function requireFounderAuth(req: Request, res: Response, next: NextFunction): void {
+  if (env.PROXY_SECRET) {
+    const given = Buffer.from(req.get('x-proxy-secret') ?? '');
+    const want = Buffer.from(env.PROXY_SECRET);
+    const proxiedEmail = (req.get('x-founder-email') ?? '').trim().toLowerCase();
+    if (
+      given.length === want.length &&
+      crypto.timingSafeEqual(given, want) &&
+      proxiedEmail === env.FOUNDER_EMAIL.trim().toLowerCase()
+    ) {
+      next();
+      return;
+    }
+  }
   const token = req.cookies?.[COOKIE_NAME] as string | undefined;
   const verified = verifySessionCookie(token);
   if (!verified) {
