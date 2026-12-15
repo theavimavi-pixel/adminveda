@@ -195,6 +195,14 @@ export function createFounderAdminApp(options?: { dataDir?: string }) {
       next();
       return;
     }
+    if (env.PROXY_SECRET) {
+      const given = Buffer.from(req.get('x-proxy-secret') ?? '');
+      const want = Buffer.from(env.PROXY_SECRET);
+      if (given.length === want.length && crypto.timingSafeEqual(given, want)) {
+        next();
+        return;
+      }
+    }
     const origin = req.get('origin');
     const site = req.get('sec-fetch-site');
     const ok = origin

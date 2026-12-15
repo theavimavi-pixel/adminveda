@@ -66,7 +66,9 @@ function clientIp(request) {
 // Browsers always send Origin (or Sec-Fetch-Site) on cross-site writes; reject anything not same-origin.
 function sameOrigin(request, url) {
   const origin = request.headers.get("Origin");
-  if (origin) return origin === url.origin;
+  if (origin) {
+    return origin === url.origin || origin === "https://admin.vedaflow.me" || origin === "https://admin.theavimavi.workers.dev";
+  }
   const site = request.headers.get("Sec-Fetch-Site");
   return !site || site === "same-origin" || site === "none";
 }
@@ -381,6 +383,7 @@ async function handleApi(request, env, url) {
     const headers = new Headers(request.headers);
     headers.set("X-Forwarded-For", clientIp(request));
     headers.set("X-Forwarded-Proto", "https");
+    headers.set("Origin", target.origin);
     if (env.PROXY_SECRET) {
       headers.set("X-Proxy-Secret", env.PROXY_SECRET);
       if (session?.email) headers.set("X-Founder-Email", session.email);
