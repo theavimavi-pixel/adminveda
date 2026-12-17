@@ -129,7 +129,7 @@ export class MainAppSyncService {
       throw new Error('Not approved yet. Proofread and approve it at /api/bookvault/review');
     }
 
-    const endpoint = `${env.VEDAFLOW_MAIN_API_URL.replace(/\/$/, '')}/knowledge/ingest`;
+    const endpoint = `${env.VEDAFLOW_MAIN_API_URL.replace(/\/$/, '')}/admin/shastra/ingest`;
 
     if (!env.VEDAFLOW_ADMIN_API_KEY) {
       if (pack.segments.length > 0) {
@@ -162,24 +162,37 @@ export class MainAppSyncService {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-API-Key': env.VEDAFLOW_ADMIN_API_KEY,
+            'X-Veda-Admin-Key': env.VEDAFLOW_ADMIN_API_KEY,
+            'X-Veda-Reviewer-Id': 'vedaflow-admin',
           },
           body: JSON.stringify({
-            title:
+            originalText: segText,
+            canonicalRefKey: `${pack.id}:part_${seg.index + 1}`,
+            verseNumber:
               pack.segmentCount > 1
-                ? `${pack.metadata.title} [Part ${seg.index + 1}/${pack.segmentCount}]`
-                : pack.metadata.title,
-            rawText: segText,
-            sourceFormat: 'txt',
-            domain: 'vedic_literature',
-            language: pack.metadata.language ?? 'sa',
-            authorOrAttribution: pack.metadata.author ?? 'Uploaded via Founder Admin',
-            epistemologicalCategory:
-              pack.metadata.epistemologicalCategory ?? 'traditional_interpretation',
-            vedapackSegmentToken: seg.token,
-            segmentSha256: seg.sha256,
-            bookMerkleRoot: pack.merkleRoot,
-            bookSha256: pack.sha256,
+                ? `Part ${seg.index + 1}/${pack.segmentCount}`
+                : 'Full',
+            scripture: {
+              canonicalTitle: pack.metadata.title,
+              originalLanguage: pack.metadata.language ?? 'sa',
+              traditionCategory: pack.metadata.epistemologicalCategory ?? 'traditional_interpretation',
+            },
+            edition: {
+              editionTitle: `${pack.metadata.title} (VedaPack)`,
+              editorOrCompiler: pack.metadata.author ?? 'Uploaded via Founder Admin',
+              publisher: 'VedaFlow Admin Vault',
+              originalLanguage: pack.metadata.language ?? 'sa',
+            },
+            source: {
+              sourceClass: 'G',
+              institutionOrPublisher: pack.metadata.author ?? 'VedaFlow Admin Vault',
+              sourceTitle: pack.metadata.title,
+              archiveIdentifier: `vedapack:${pack.id}:${seg.index + 1}:${seg.sha256.slice(0, 12)}`,
+            },
+            ingestionMethod: 'manual_scholar',
+            approvalStatus: 'pending_review',
+            verificationStatus: 'YELLOW',
+            citationEvidence: `vedapack:${pack.id}:merkle:${pack.merkleRoot.slice(0, 16)}`,
           }),
         });
 
