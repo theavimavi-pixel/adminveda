@@ -167,7 +167,7 @@ export class MainAppSyncService {
           },
           body: JSON.stringify({
             originalText: segText,
-            canonicalRefKey: `${pack.id}:part_${seg.index + 1}`,
+            canonicalRefKey: `${packId}:part_${seg.index + 1}`,
             verseNumber:
               pack.segmentCount > 1
                 ? `Part ${seg.index + 1}/${pack.segmentCount}`
@@ -187,12 +187,12 @@ export class MainAppSyncService {
               sourceClass: 'G',
               institutionOrPublisher: pack.metadata.author ?? 'VedaFlow Admin Vault',
               sourceTitle: pack.metadata.title,
-              archiveIdentifier: `vedapack:${pack.id}:${seg.index + 1}:${seg.sha256.slice(0, 12)}`,
+              archiveIdentifier: `vedapack:${packId}:${seg.index + 1}:${seg.sha256.slice(0, 12)}`,
             },
             ingestionMethod: 'manual_scholar',
             approvalStatus: 'pending_review',
             verificationStatus: 'YELLOW',
-            citationEvidence: `vedapack:${pack.id}:merkle:${pack.merkleRoot.slice(0, 16)}`,
+            citationEvidence: `vedapack:${packId}:merkle:${pack.merkleRoot.slice(0, 16)}`,
           }),
         });
 
