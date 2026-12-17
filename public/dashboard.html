@@ -240,6 +240,218 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+<style id="aiStudioThemePolish">
+  :root {
+    --studio-bg: rgba(13, 17, 29, 0.94);
+    --studio-pane: rgba(8, 12, 22, 0.85);
+    --studio-row: rgba(18, 25, 42, 0.82);
+    --studio-row-hover: rgba(34, 211, 238, 0.08);
+    --studio-row-checked: rgba(16, 185, 129, 0.12);
+    --studio-border: rgba(148, 163, 184, 0.18);
+    --studio-border-strong: rgba(56, 189, 248, 0.34);
+    --studio-ink: #F8FAFC;
+    --studio-muted: #94A3B8;
+    --studio-accent: #38BDF8;
+    --studio-accent-soft: rgba(56, 189, 248, 0.14);
+    --studio-success: #34D399;
+    --studio-success-soft: rgba(16, 185, 129, 0.16);
+    --studio-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+  }
+  body.light-mode {
+    --studio-bg: #FFFFFF;
+    --studio-pane: #F8FAFC;
+    --studio-row: #FFFFFF;
+    --studio-row-hover: #F1F5F9;
+    --studio-row-checked: #ECFDF5;
+    --studio-border: rgba(15, 23, 42, 0.10);
+    --studio-border-strong: rgba(37, 99, 235, 0.28);
+    --studio-ink: #0F172A;
+    --studio-muted: #475569;
+    --studio-accent: #1A73E8;
+    --studio-accent-soft: rgba(26, 115, 232, 0.10);
+    --studio-success: #059669;
+    --studio-success-soft: rgba(5, 150, 105, 0.12);
+    --studio-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Overall Google AI Studio Workspace Polish */
+  .surface-card {
+    border-radius: 18px !important;
+  }
+  .kpi-card {
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--studio-border-strong);
+  }
+  .nav-btn {
+    border-radius: 12px !important;
+    font-weight: 500;
+  }
+
+  /* Master Intelligence Workbench (Auto Dark + White Mode) */
+  .studio-workbench {
+    background: var(--studio-bg);
+    border: 1px solid var(--studio-border-strong);
+    box-shadow: var(--studio-shadow);
+    color: var(--studio-ink);
+    border-radius: 20px;
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+  }
+  .studio-pane {
+    background: var(--studio-pane);
+    border: 1px solid var(--studio-border);
+    border-radius: 16px;
+  }
+  .studio-muted {
+    color: var(--studio-muted);
+  }
+  .studio-chip {
+    background: var(--studio-accent-soft);
+    color: var(--studio-accent);
+    border: 1px solid var(--studio-border-strong);
+    border-radius: 9999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    text-transform: uppercase;
+  }
+  .studio-btn-primary {
+    background: linear-gradient(135deg, #1A73E8 0%, #2563EB 55%, #0891B2 100%);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.55);
+    transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.18s ease;
+  }
+  .studio-btn-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .studio-btn-primary:active {
+    transform: scale(0.985);
+  }
+  .studio-btn-save {
+    background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.50);
+    transition: transform 0.14s ease, filter 0.16s ease;
+  }
+  .studio-btn-save:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .studio-btn-ghost {
+    background: var(--studio-row);
+    color: var(--studio-ink);
+    border: 1px solid var(--studio-border);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .studio-btn-ghost:hover {
+    border-color: var(--studio-border-strong);
+    background: var(--studio-row-hover);
+  }
+  .studio-step {
+    background: var(--studio-pane);
+    border: 1px solid var(--studio-border);
+    color: var(--studio-muted);
+    border-radius: 12px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .studio-step-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  .studio-step.is-active {
+    background: var(--studio-accent-soft);
+    border-color: var(--studio-border-strong);
+    color: var(--studio-accent);
+  }
+  .studio-step.is-active .studio-step-dot {
+    opacity: 1;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .studio-step.is-done {
+    background: var(--studio-success-soft);
+    border-color: rgba(16, 185, 129, 0.42);
+    color: var(--studio-success);
+  }
+  .studio-step.is-done .studio-step-dot {
+    opacity: 1;
+  }
+  .studio-check-row {
+    background: var(--studio-row);
+    border: 1px solid var(--studio-border);
+    color: var(--studio-ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .studio-check-row:hover {
+    background: var(--studio-row-hover);
+    border-color: var(--studio-border-strong);
+  }
+  .studio-check-row.is-checked {
+    background: var(--studio-row-checked);
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .studio-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    letter-spacing: 0.03em;
+  }
+  .studio-tag-blue { background: rgba(37, 99, 235, 0.12); color: #2563EB; }
+  .studio-tag-purple { background: rgba(147, 51, 234, 0.12); color: #9333EA; }
+  .studio-tag-amber { background: rgba(217, 119, 6, 0.14); color: #D97706; }
+  .studio-tag-green { background: rgba(5, 150, 105, 0.14); color: #059669; }
+  body:not(.light-mode) .studio-tag-blue { background: rgba(56, 189, 248, 0.15); color: #7DD3FC; }
+  body:not(.light-mode) .studio-tag-purple { background: rgba(168, 85, 247, 0.18); color: #D8B4FE; }
+  body:not(.light-mode) .studio-tag-amber { background: rgba(251, 191, 36, 0.16); color: #FDE68A; }
+  body:not(.light-mode) .studio-tag-green { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+  .studio-output-box {
+    background: var(--studio-row);
+    border: 1px solid var(--studio-border);
+    color: var(--studio-ink);
+    border-radius: 12px;
+    padding: 12px;
+    min-height: 152px;
+    max-height: 260px;
+    overflow: auto;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .studio-progress-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--studio-border);
+    overflow: hidden;
+  }
+  .studio-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #1A73E8, #10B981);
+    transition: width 0.22s ease;
+  }
+</style>
 </head>
 <body class="min-h-screen antialiased">
   <!-- Smooth Toast Container -->
@@ -423,68 +635,106 @@
 
       <!-- ==================== TAB 2: DRIVE AUTO-SYNC & COMPRESSOR ==================== -->
       <section id="tab-drive" class="tab-section tab-fade space-y-4">
-<div id="masterIntelSplitCard" class="rounded-2xl p-5 sm:p-6 space-y-5 border shadow-2xl" style="background: linear-gradient(145deg, rgba(10,14,26,0.96), rgba(15,23,42,0.92)); border-color: rgba(34,211,238,0.4); box-shadow: 0 0 32px rgba(34,211,238,0.08);">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<div id="masterIntelSplitCard" class="studio-workbench p-5 sm:p-6 space-y-5">
+  <!-- Studio Header Bar -->
+  <div class="flex flex-wrap items-start justify-between gap-3">
     <div class="space-y-1">
-      <div class="flex items-center gap-2">
-        <span class="inline-block w-2.5 h-2.5 rounded-full animate-pulse" style="background:#22d3ee; box-shadow:0 0 10px #22d3ee;"></span>
-        <h2 class="text-base sm:text-lg font-extrabold tracking-tight" style="color:#f8fafc;">Master Intelligence Center</h2>
-        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style="background:rgba(34,211,238,0.14); color:#67e8f9; border:1px solid rgba(34,211,238,0.3);">v5.2.4 Sync</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg" style="background: var(--studio-accent-soft); color: var(--studio-accent);">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.6 5.3L20 11l-5.4 2.7L12 19l-2.6-5.3L4 11l5.4-2.7L12 3z"/></svg>
+        </span>
+        <h2 class="text-base sm:text-lg font-bold tracking-tight">Master Intelligence Studio</h2>
+        <span class="studio-chip">v5.2.4 Sync</span>
       </div>
-      <p class="text-xs" style="color:#94a3b8;">Split-screen field approval • Clean 4-part verification before pushing to Cloudflare D1 / Main App</p>
+      <p class="text-xs studio-muted">AI Studio style split workbench • Process shlokas through 3 agents and approve all 4 parts before D1/Main App sync.</p>
     </div>
-    <button id="runThreeAgentBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition transform active:scale-95" style="background:linear-gradient(90deg,#06b6d4,#10b981); color:#020617; box-shadow:0 0 18px rgba(6,182,212,0.35);">
-      Run 3-Agent Pipeline
-    </button>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="intelLoadSampleBtn" type="button" class="studio-btn-ghost px-3 py-2 rounded-xl text-xs font-semibold">Load Sample</button>
+      <button id="runThreeAgentBtn" type="button" class="studio-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>Run 3-Agent Pipeline</span>
+      </button>
+    </div>
   </div>
-  <div class="grid grid-cols-3 gap-2 text-[11px] font-semibold">
-    <div id="stagePill1" class="rounded-xl px-3 py-2 text-center border transition" style="background:rgba(15,23,42,0.8); border-color:rgba(148,163,184,0.2); color:#94a3b8;">1. OCR & Matra</div>
-    <div id="stagePill2" class="rounded-xl px-3 py-2 text-center border transition" style="background:rgba(15,23,42,0.8); border-color:rgba(148,163,184,0.2); color:#94a3b8;">2. Shastra Structure</div>
-    <div id="stagePill3" class="rounded-xl px-3 py-2 text-center border transition" style="background:rgba(15,23,42,0.8); border-color:rgba(148,163,184,0.2); color:#94a3b8;">3. Master Verify</div>
+
+  <!-- Quick Shloka Input Bar -->
+  <div class="studio-pane p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+    <input id="intelQuickInput" type="text" placeholder="Paste any Sanskrit / Hindi / Awadhi shloka here for instant 3-Agent check (or leave blank to use active editor text)..." class="flex-1 px-3 py-2 rounded-xl text-xs" />
+    <span class="text-[11px] studio-muted px-1 whitespace-nowrap">Auto-syncs with Drive & Matra Tab</span>
   </div>
+
+  <!-- 3-Agent Live Stage Stepper -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+    <div id="stagePill1" class="studio-step"><span class="studio-step-dot"></span><span>1. OCR & Matra Repair</span></div>
+    <div id="stagePill2" class="studio-step"><span class="studio-step-dot"></span><span>2. Shastra Structure</span></div>
+    <div id="stagePill3" class="studio-step"><span class="studio-step-dot"></span><span>3. Master Cross-Verify</span></div>
+  </div>
+
+  <!-- Organized Split-Screen Workbench -->
   <div id="masterIntelSplitGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-    <div id="intelLeftOriginal" class="rounded-xl p-4 space-y-2.5 border" style="background:rgba(2,6,23,0.75); border-color:rgba(148,163,184,0.22);">
-      <div class="flex items-center justify-between">
-        <span class="font-bold text-sm" style="color:#e2e8f0;">Source / Verified Output</span>
-        <span id="intelOutputBadge" class="text-[10px] px-2 py-0.5 rounded-md font-semibold" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Idle</span>
-      </div>
-      <pre id="intelRawPreview" class="whitespace-pre-wrap leading-relaxed font-mono text-[12px] p-3 rounded-lg border min-h-[140px] max-h-[260px] overflow-auto" style="background:rgba(15,23,42,0.65); border-color:rgba(148,163,184,0.15); color:#cbd5e1;">Click "Run 3-Agent Pipeline" to process and inspect the live 4-part scripture output here.</pre>
-    </div>
-    <div id="intelRightFields" class="rounded-xl p-4 space-y-3 border" style="background:rgba(2,6,23,0.75); border-color:rgba(16,185,129,0.28);">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-bold text-sm" style="color:#e2e8f0;">Field-Level Approval</span>
+    <!-- Left Pane: Output Inspector -->
+    <div id="intelLeftOriginal" class="studio-pane p-4 space-y-3 flex flex-col">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-sm">Verified 4-Part Output</div>
+          <div class="text-[11px] studio-muted">Structured UID, Bhasha, Chhanda & Pure Text</div>
+        </div>
         <div class="flex items-center gap-1.5">
-          <button id="intelSelectAllBtn" type="button" class="text-[10px] px-2 py-1 rounded-md font-semibold border" style="border-color:rgba(16,185,129,0.4); color:#6ee7b7; background:rgba(16,185,129,0.1);">All</button>
-          <button id="intelClearAllBtn" type="button" class="text-[10px] px-2 py-1 rounded-md font-semibold border" style="border-color:rgba(148,163,184,0.3); color:#cbd5e1; background:rgba(148,163,184,0.08);">Clear</button>
+          <button id="intelCopyOutBtn" type="button" class="studio-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold">Copy</button>
+          <span id="intelOutputBadge" class="studio-chip">Idle</span>
         </div>
       </div>
-      <div class="grid grid-cols-1 gap-2">
-        <label class="flex items-center justify-between p-2.5 rounded-lg border cursor-pointer" style="background:rgba(15,23,42,0.7); border-color:rgba(148,163,184,0.18);">
-          <span class="flex items-center gap-2.5"><input id="chkFieldPure" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded" /> <span class="font-medium" style="color:#f1f5f9;">Part 1 — Pure Sanskrit/Text</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background:rgba(34,211,238,0.12); color:#67e8f9;">Text</span>
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg border cursor-pointer" style="background:rgba(15,23,42,0.7); border-color:rgba(148,163,184,0.18);">
-          <span class="flex items-center gap-2.5"><input id="chkFieldBhavarth" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded" /> <span class="font-medium" style="color:#f1f5f9;">Part 2 — Bhavarth (HI / EN)</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background:rgba(168,85,247,0.14); color:#d8b4fe;">Meaning</span>
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg border cursor-pointer" style="background:rgba(15,23,42,0.7); border-color:rgba(148,163,184,0.18);">
-          <span class="flex items-center gap-2.5"><input id="chkFieldMeta" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded" /> <span class="font-medium" style="color:#f1f5f9;">Part 3 — Bhasha, Chhanda & Source</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background:rgba(251,191,36,0.14); color:#fde68a;">Meta</span>
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg border cursor-pointer" style="background:rgba(15,23,42,0.7); border-color:rgba(148,163,184,0.18);">
-          <span class="flex items-center gap-2.5"><input id="chkFieldVerse" type="checkbox" class="w-4 h-4 accent-cyan-400 rounded" /> <span class="font-medium" style="color:#f1f5f9;">Part 4 — Verse # & Unique UID</span></span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background:rgba(16,185,129,0.14); color:#6ee7b7;">ID</span>
-        </label>
+      <pre id="intelRawPreview" class="studio-output-box flex-1 whitespace-pre-wrap">Click "Run 3-Agent Pipeline" or "Load Sample" to inspect live 4-part output here.</pre>
+    </div>
+
+    <!-- Right Pane: Field-Level Approval -->
+    <div id="intelRightFields" class="studio-pane p-4 space-y-3 flex flex-col justify-between">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm">Field-Level Approval</div>
+            <div id="intelApprovalCounter" class="text-[11px] studio-muted">0 of 4 parts approved</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="intelSelectAllBtn" type="button" class="studio-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold">Select All</button>
+            <button id="intelClearAllBtn" type="button" class="studio-btn-ghost px-2.5 py-1 rounded-lg text-[11px] font-semibold">Clear</button>
+          </div>
+        </div>
+
+        <div class="studio-progress-track">
+          <div id="intelApprovalBar" class="studio-progress-fill"></div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <label class="studio-check-row" data-check-row="0">
+            <span class="flex items-center gap-2.5"><input id="chkFieldPure" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" /> <span class="font-medium">Part 1 — Pure Sanskrit / Original Text</span></span>
+            <span class="studio-tag studio-tag-blue">Text</span>
+          </label>
+          <label class="studio-check-row" data-check-row="1">
+            <span class="flex items-center gap-2.5"><input id="chkFieldBhavarth" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" /> <span class="font-medium">Part 2 — Bhavarth (Hindi & English)</span></span>
+            <span class="studio-tag studio-tag-purple">Meaning</span>
+          </label>
+          <label class="studio-check-row" data-check-row="2">
+            <span class="flex items-center gap-2.5"><input id="chkFieldMeta" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" /> <span class="font-medium">Part 3 — Bhasha, Chhanda & Source</span></span>
+            <span class="studio-tag studio-tag-amber">Meta</span>
+          </label>
+          <label class="studio-check-row" data-check-row="3">
+            <span class="flex items-center gap-2.5"><input id="chkFieldVerse" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" /> <span class="font-medium">Part 4 — Verse Number & Unique UID</span></span>
+            <span class="studio-tag studio-tag-green">ID</span>
+          </label>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button id="saveFieldApprovalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 transition active:scale-95" style="background:linear-gradient(90deg,#10b981,#34d399); box-shadow:0 0 14px rgba(16,185,129,0.3);">
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--studio-border);">
+        <button id="saveFieldApprovalBtn" type="button" class="studio-btn-save px-4 py-2 rounded-xl text-xs font-bold">
           Save Field Approval
         </button>
-        <div id="fieldApprovalStatus" class="text-[11px] font-medium" style="color:#94a3b8;"></div>
+        <div id="fieldApprovalStatus" class="text-[11px] font-medium studio-muted">Ready for review</div>
       </div>
     </div>
   </div>
 </div>
+
         <!-- Crisp 4-Step Daily Pipeline Guide -->
         <div class="surface-card rounded-2xl p-3.5 sm:p-4">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
@@ -2593,28 +2843,59 @@
 
 })();
 </script>
+
 <script>
 (function initMasterIntelSplit() {
   var runBtn = document.getElementById('runThreeAgentBtn');
   var saveBtn = document.getElementById('saveFieldApprovalBtn');
   var selectAllBtn = document.getElementById('intelSelectAllBtn');
   var clearAllBtn = document.getElementById('intelClearAllBtn');
+  var sampleBtn = document.getElementById('intelLoadSampleBtn');
+  var copyBtn = document.getElementById('intelCopyOutBtn');
+  var quickInput = document.getElementById('intelQuickInput');
   var rawPre = document.getElementById('intelRawPreview');
   var statusEl = document.getElementById('fieldApprovalStatus');
   var badgeEl = document.getElementById('intelOutputBadge');
+  var counterEl = document.getElementById('intelApprovalCounter');
+  var barEl = document.getElementById('intelApprovalBar');
   var pills = [document.getElementById('stagePill1'), document.getElementById('stagePill2'), document.getElementById('stagePill3')];
   var chks = [document.getElementById('chkFieldPure'), document.getElementById('chkFieldBhavarth'), document.getElementById('chkFieldMeta'), document.getElementById('chkFieldVerse')];
   var NL = String.fromCharCode(10);
+  var SAMPLE_SHLOKA = '\u0930\u0918\u0941\u0915\u0941\u0932 \u0930\u0940\u0924\u093F \u0938\u0926\u093E \u091A\u0932\u0940 \u0906\u0908\u0964 \u092A\u094D\u0930\u093E\u0928 \u091C\u093E\u0908 \u092A\u0930 \u092C\u091A\u0928 \u0928 \u091C\u093E\u0908\u0965';
   function setStage(activeIdx, done) {
     for (var i = 0; i < pills.length; i++) {
       var el = pills[i]; if (!el) continue;
-      if (done || i < activeIdx) { el.style.background = 'rgba(16,185,129,0.16)'; el.style.borderColor = 'rgba(16,185,129,0.5)'; el.style.color = '#6ee7b7'; }
-      else if (i === activeIdx) { el.style.background = 'rgba(34,211,238,0.18)'; el.style.borderColor = 'rgba(34,211,238,0.6)'; el.style.color = '#67e8f9'; }
-      else { el.style.background = 'rgba(15,23,42,0.8)'; el.style.borderColor = 'rgba(148,163,184,0.2)'; el.style.color = '#94a3b8'; }
+      el.classList.remove('is-active', 'is-done');
+      if (done || i < activeIdx) el.classList.add('is-done');
+      else if (i === activeIdx) el.classList.add('is-active');
     }
   }
-  if (selectAllBtn) selectAllBtn.addEventListener('click', function () { for (var i = 0; i < chks.length; i++) { if (chks[i]) chks[i].checked = true; } });
-  if (clearAllBtn) clearAllBtn.addEventListener('click', function () { for (var i = 0; i < chks.length; i++) { if (chks[i]) chks[i].checked = false; } });
+  function syncChecklistUI() {
+    var count = 0;
+    for (var i = 0; i < chks.length; i++) {
+      var c = chks[i];
+      var checked = Boolean(c && c.checked);
+      if (checked) count++;
+      var row = c && c.closest ? c.closest('.studio-check-row') : null;
+      if (row) row.classList.toggle('is-checked', checked);
+    }
+    if (counterEl) counterEl.textContent = count + ' of 4 parts approved';
+    if (barEl) barEl.style.width = (count * 25) + '%';
+  }
+  for (var i = 0; i < chks.length; i++) {
+    if (chks[i]) chks[i].addEventListener('change', syncChecklistUI);
+  }
+  if (selectAllBtn) selectAllBtn.addEventListener('click', function () { for (var j = 0; j < chks.length; j++) { if (chks[j]) chks[j].checked = true; } syncChecklistUI(); });
+  if (clearAllBtn) clearAllBtn.addEventListener('click', function () { for (var j = 0; j < chks.length; j++) { if (chks[j]) chks[j].checked = false; } syncChecklistUI(); });
+  if (sampleBtn) sampleBtn.addEventListener('click', function () { if (quickInput) quickInput.value = SAMPLE_SHLOKA; if (statusEl) statusEl.textContent = 'Sample loaded — click Run 3-Agent Pipeline'; });
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    if (!rawPre || !navigator.clipboard) return;
+    navigator.clipboard.writeText(rawPre.textContent || '').then(function () {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1500);
+    }).catch(function () {});
+  });
+  syncChecklistUI();
   if (!runBtn || !saveBtn) return;
   runBtn.addEventListener('click', function () {
     var titleEl = document.getElementById('rev-title') || document.getElementById('vp-title');
@@ -2622,10 +2903,10 @@
     var txtEl = document.getElementById('matraInputText') || document.getElementById('vp-text');
     var title = ((titleEl && titleEl.value) || 'Sanatan Granth').trim();
     var bookId = ((bookEl && bookEl.value) || 'granth').trim();
-    var sampleText = ((txtEl && txtEl.value) || 'Raghukul reeti sada chali aai').trim();
+    var sampleText = ((quickInput && quickInput.value) || (txtEl && txtEl.value) || SAMPLE_SHLOKA).trim();
     setStage(0, false);
-    if (badgeEl) { badgeEl.textContent = 'Running...'; badgeEl.style.background = 'rgba(34,211,238,0.18)'; badgeEl.style.color = '#67e8f9'; }
-    if (statusEl) { statusEl.textContent = 'Running 3-Agent pipeline...'; statusEl.style.color = '#67e8f9'; }
+    if (badgeEl) badgeEl.textContent = 'Running...';
+    if (statusEl) statusEl.textContent = 'Running 3-Agent pipeline...';
     fetch('/api/master-intelligence/pipeline', {
       method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bookId: bookId, bookTitle: title, shlokas: [{ verse: '1', sanskrit: sampleText }] })
@@ -2638,11 +2919,11 @@
           var pureOut = (first.parts && first.parts.part1_pureText) || first.sanskrit || sampleText;
           rawPre.textContent = ['UID     : ' + first.uid, 'Verse   : #' + first.verse, 'Bhasha  : ' + (first.bhasha || '-'), 'Chhanda : ' + (first.chhanda || '-'), 'Pure    : ' + pureOut].join(NL);
         }
-        if (badgeEl) { badgeEl.textContent = 'Verified'; badgeEl.style.background = 'rgba(16,185,129,0.2)'; badgeEl.style.color = '#6ee7b7'; }
-        if (statusEl) { statusEl.textContent = 'Ready (' + ((res.data && res.data.report && res.data.report.processedCount) || 0) + ' item verified)'; statusEl.style.color = '#6ee7b7'; }
+        if (badgeEl) badgeEl.textContent = 'Verified';
+        if (statusEl) statusEl.textContent = 'Verified (' + ((res.data && res.data.report && res.data.report.processedCount) || 0) + ' item ready)';
       }).catch(function (e) {
-        if (badgeEl) { badgeEl.textContent = 'Error'; badgeEl.style.background = 'rgba(244,63,94,0.2)'; badgeEl.style.color = '#fda4af'; }
-        if (statusEl) { statusEl.textContent = 'Error: ' + e.message; statusEl.style.color = '#fda4af'; }
+        if (badgeEl) badgeEl.textContent = 'Error';
+        if (statusEl) statusEl.textContent = 'Error: ' + e.message;
       });
   });
   saveBtn.addEventListener('click', function () {
@@ -2653,8 +2934,8 @@
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
       .then(function (res) {
         if (!res.ok) throw new Error((res.data && res.data.error) || 'Approval failed');
-        if (statusEl) { statusEl.textContent = 'Saved at ' + new Date(res.data.approvedAt).toLocaleTimeString(); statusEl.style.color = '#6ee7b7'; }
-      }).catch(function (e) { if (statusEl) { statusEl.textContent = 'Error: ' + e.message; statusEl.style.color = '#fda4af'; } });
+        if (statusEl) statusEl.textContent = 'Saved at ' + new Date(res.data.approvedAt).toLocaleTimeString();
+      }).catch(function (e) { if (statusEl) statusEl.textContent = 'Error: ' + e.message; });
   });
 })();
 </script>
