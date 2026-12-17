@@ -508,6 +508,15 @@
                 <span class="truncate">Audit Trail & CSV</span>
               </span>
             </button>
+<!-- QUOTA_NAV_START -->
+            <button type="button" data-tab="quota" class="nav-btn w-full text-left px-3 py-2.5 text-xs flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                <span class="truncate">Quota & Health Monitor</span>
+              </span>
+              <span id="navQuotaBadge" class="badge-pill bg-emerald-100 text-emerald-800">0-Call</span>
+            </button>
+<!-- QUOTA_NAV_END -->
           </div>
         </div>
 
@@ -1098,6 +1107,140 @@
           </div>
         </section>
 
+<!-- QUOTA_SECTION_START -->
+        <!-- ==================== TAB 8: QUOTA, STORAGE & DATA-FLOW MONITOR (ZERO DB CALLS) ==================== -->
+        <section id="tab-quota" class="tab-section tab-fade hidden space-y-5">
+
+          <!-- Top Zero-Call Status Banner -->
+          <div class="surface-card p-5 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-strong);">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl" style="background: var(--success-soft); color: var(--brand-emerald);">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                </span>
+                <h2 class="text-base sm:text-lg font-extrabold tracking-tight">Cloudflare Quota, Storage & Data-Flow Monitor</h2>
+                <span class="badge-pill bg-emerald-100 text-emerald-800">0 D1 / R2 / KV Calls</span>
+                <span id="qOverallVerdict" class="badge-pill bg-amber-100 text-amber-800">Waiting Push/Pull</span>
+              </div>
+              <p class="text-xs" style="color: var(--ink-muted);">
+                Passive push/pull ledger • Opening or refreshing this panel triggers <strong>ZERO</strong> D1, R2, or KV API calls.
+                <span id="qLastUpdated" class="ml-1 font-medium"></span>
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="qPullLocalBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-xl text-xs font-semibold">Pull Cached Stats (0 DB Calls)</button>
+              <button id="qToggleCalibBtn" type="button" class="soft-panel px-3 py-2 rounded-xl text-xs font-semibold">Calibrate Baseline</button>
+              <button id="qResetCountersBtn" type="button" class="soft-panel px-3 py-2 rounded-xl text-xs font-semibold text-red-600">Reset Counters</button>
+            </div>
+          </div>
+
+          <!-- Optional 0-Call Baseline Calibration Drawer -->
+          <div id="qCalibDrawer" class="hidden surface-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold">Baseline Calibration (Align with Cloudflare Dashboard • 0 API Calls)</div>
+                <div class="text-[11px]" style="color: var(--ink-muted);">External vedaflow.me traffic ko include karne ke liye Cloudflare Dashboard se current numbers daal kar Save karein.</div>
+              </div>
+              <button id="qCloseCalibBtn" type="button" class="soft-panel px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <label class="space-y-1"><span class="text-[11px]" style="color:var(--ink-muted);">D1 Storage (MB)</span><input id="qCalD1Mb" type="number" step="0.1" min="0" placeholder="0" class="w-full px-3 py-1.5 rounded-xl text-xs" /></label>
+              <label class="space-y-1"><span class="text-[11px]" style="color:var(--ink-muted);">R2 Storage (MB)</span><input id="qCalR2Mb" type="number" step="0.1" min="0" placeholder="0" class="w-full px-3 py-1.5 rounded-xl text-xs" /></label>
+              <label class="space-y-1"><span class="text-[11px]" style="color:var(--ink-muted);">Daily D1 Reads</span><input id="qCalD1Reads" type="number" min="0" placeholder="0" class="w-full px-3 py-1.5 rounded-xl text-xs" /></label>
+              <label class="space-y-1"><span class="text-[11px]" style="color:var(--ink-muted);">Monthly R2 Class B</span><input id="qCalR2ClassB" type="number" min="0" placeholder="0" class="w-full px-3 py-1.5 rounded-xl text-xs" /></label>
+            </div>
+            <div class="flex justify-end">
+              <button id="qSaveCalibBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600">Save Baseline</button>
+            </div>
+          </div>
+
+          <!-- Row 1: Storage Utilization Cards (D1 / R2 / KV) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="surface-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Cloudflare D1 Storage</span>
+                <span id="qD1StoragePct" class="badge-pill bg-emerald-100 text-emerald-800">0%</span>
+              </div>
+              <div id="qD1StorageVal" class="text-lg font-extrabold">0.00 MB <span class="text-xs font-normal" style="color:var(--ink-muted);">/ 5,120 MB (5 GB)</span></div>
+              <div class="ai-progress-track"><div id="qD1StorageBar" class="ai-progress-fill"></div></div>
+              <div id="qD1StorageNote" class="text-[11px]" style="color:var(--ink-muted);">Books, shloka index & deity mappings</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Cloudflare R2 Storage</span>
+                <span id="qR2StoragePct" class="badge-pill bg-emerald-100 text-emerald-800">0%</span>
+              </div>
+              <div id="qR2StorageVal" class="text-lg font-extrabold">0.00 MB <span class="text-xs font-normal" style="color:var(--ink-muted);">/ 10,240 MB (10 GB)</span></div>
+              <div class="ai-progress-track"><div id="qR2StorageBar" class="ai-progress-fill"></div></div>
+              <div id="qR2StorageNote" class="text-[11px]" style="color:var(--ink-muted);">Encrypted VedaCipher chunks & HD deity photos</div>
+            </div>
+
+            <div class="surface-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Cloudflare KV Storage</span>
+                <span id="qKvStoragePct" class="badge-pill bg-emerald-100 text-emerald-800">0%</span>
+              </div>
+              <div id="qKvStorageVal" class="text-lg font-extrabold">0.00 MB <span class="text-xs font-normal" style="color:var(--ink-muted);">/ 1,024 MB (1 GB)</span></div>
+              <div class="ai-progress-track"><div id="qKvStorageBar" class="ai-progress-fill"></div></div>
+              <div id="qKvStorageNote" class="text-[11px]" style="color:var(--ink-muted);">Blind search index keys (free-tier capped)</div>
+            </div>
+          </div>
+
+          <!-- Row 2: Daily Limits vs Monthly Limits -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Daily Limits Card -->
+            <div class="surface-card p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">Daily Free-Tier Limits</h3>
+                  <p class="text-[11px]" style="color:var(--ink-muted);">Auto-resets every day at 00:00 UTC</p>
+                </div>
+                <span id="qDayKeyBadge" class="kbd-chip">Today</span>
+              </div>
+              <div id="qDailyRows" class="space-y-3 text-xs"></div>
+            </div>
+
+            <!-- Monthly Limits Card -->
+            <div class="surface-card p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">Monthly Free-Tier Limits</h3>
+                  <p class="text-[11px]" style="color:var(--ink-muted);">Auto-resets on the 1st of every month (UTC)</p>
+                </div>
+                <span id="qMonthKeyBadge" class="kbd-chip">This Month</span>
+              </div>
+              <div id="qMonthlyRows" class="space-y-3 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Row 3: System Organization & Main Agent / Main App Data-Flow Matrix -->
+          <div class="surface-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Pipeline Organization & Data-Flow Health</h3>
+                <p class="text-[11px]" style="color:var(--ink-muted);">Live verification ki Main Agent, Cloudflare Edge aur Main App ko data sahi format mein mil raha hai ya nahi.</p>
+              </div>
+              <span id="qFlowScorePill" class="badge-pill bg-emerald-100 text-emerald-800">Checking...</span>
+            </div>
+            <div id="qHealthMatrix" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+          </div>
+
+          <!-- Row 4: Push / Pull Activity Ledger -->
+          <div class="surface-card p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">Recent Push / Pull Stats Ledger</h3>
+                <p class="text-[11px]" style="color:var(--ink-muted);">Har Push, Pull, Agent run ya Sync ke waqt passively record hone wali detail.</p>
+              </div>
+              <span id="qEventCountBadge" class="kbd-chip">0 events</span>
+            </div>
+            <div id="qPushPullLog" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+          </div>
+
+        </section>
+<!-- QUOTA_SECTION_END -->
+
       </main>
     </div>
   </div>
@@ -1147,6 +1290,7 @@
     mail: "Support & Report Mail",
     drives: "Shared Drive Replicas",
     audit: "Audit Trail & Compliance CSV",
+    quota: "Quota, Storage & Data-Flow Monitor (0-Call)",
   };
 
   let cachedTemplates = [];
@@ -2966,6 +3110,337 @@
     if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
     else if (e.key === 'Escape' && cmdModal && !cmdModal.classList.contains('hidden')) { closeCmd(); }
   });
+})();
+</script>
+<script id="vfQuotaMonitorScript">
+(function initVfQuotaMonitor() {
+  var STORAGE_KEY = 'vf_quota_ledger_v1';
+  var LIMITS = {
+    d1StorageMb: 5120,
+    r2StorageMb: 10240,
+    kvStorageMb: 1024,
+    dailyD1Reads: 5000000,
+    dailyD1Writes: 100000,
+    dailyKvReads: 100000,
+    dailyKvWrites: 1000,
+    dailyWorkerReqs: 100000,
+    monthlyR2ClassA: 1000000,
+    monthlyR2ClassB: 10000000
+  };
+
+  function utcDayKey() { return new Date().toISOString().slice(0, 10); }
+  function utcMonthKey() { return new Date().toISOString().slice(0, 7); }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('en-IN'); }
+  function fmtMb(bytes) { return (Number(bytes || 0) / (1024 * 1024)).toFixed(2); }
+  function pct(used, max) { if (!max) return 0; return Math.min(100, Number(((used / max) * 100).toFixed(2))); }
+  function barColor(p) { return p >= 90 ? '#EF4444' : p >= 70 ? '#F59E0B' : 'linear-gradient(90deg, #1A73E8, #10B981)'; }
+  function badgeClass(p) { return p >= 90 ? 'badge-pill bg-red-100 text-red-800' : p >= 70 ? 'badge-pill bg-amber-100 text-amber-800' : 'badge-pill bg-emerald-100 text-emerald-800'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>'); }
+
+  function defaultState() {
+    return {
+      dayKey: utcDayKey(),
+      monthKey: utcMonthKey(),
+      updatedAt: null,
+      baseline: { d1Mb: 0, r2Mb: 0, dailyD1Reads: 0, monthlyR2ClassB: 0 },
+      storage: { d1Bytes: 0, r2BooksBytes: 0, r2DeitiesBytes: 0, kvKeys: 0, booksCount: 0, shlokasCount: 0, chunksCount: 0, deitiesCount: 0 },
+      daily: { d1Reads: 0, d1Writes: 0, kvReads: 0, kvWrites: 0, workerReqs: 0 },
+      monthly: { r2ClassA: 0, r2ClassB: 0, d1WritesTotal: 0, d1ReadsTotal: 0 },
+      health: {
+        edgeReady: null,
+        edgeDetail: 'Waiting for status snapshot',
+        agentStatus: 'Idle',
+        agentDetail: 'Run 3-Agent Pipeline to verify 4-part flow',
+        mainAppReachable: null,
+        mainAppDetail: 'Waiting for Main App telemetry',
+        syncProtocol: 'v5.2.4 Ready'
+      },
+      events: []
+    };
+  }
+
+  function loadState() {
+    var st = defaultState();
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          st = Object.assign(st, parsed);
+          st.baseline = Object.assign(defaultState().baseline, parsed.baseline || {});
+          st.storage = Object.assign(defaultState().storage, parsed.storage || {});
+          st.daily = Object.assign(defaultState().daily, parsed.daily || {});
+          st.monthly = Object.assign(defaultState().monthly, parsed.monthly || {});
+          st.health = Object.assign(defaultState().health, parsed.health || {});
+          st.events = Array.isArray(parsed.events) ? parsed.events.slice(0, 30) : [];
+        }
+      }
+    } catch (_) {}
+    var dKey = utcDayKey();
+    var mKey = utcMonthKey();
+    if (st.dayKey !== dKey) {
+      st.dayKey = dKey;
+      st.daily = defaultState().daily;
+    }
+    if (st.monthKey !== mKey) {
+      st.monthKey = mKey;
+      st.monthly = defaultState().monthly;
+    }
+    return st;
+  }
+
+  function saveState(st) {
+    st.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+
+  function pushEvent(st, kind, title, detail, ok) {
+    st.events.unshift({ time: new Date().toISOString(), kind: kind, title: title, detail: detail, ok: ok !== false });
+    if (st.events.length > 25) st.events.length = 25;
+  }
+
+  function renderMeterRow(label, used, limit, unit) {
+    var p = pct(used, limit);
+    return '<div class="space-y-1.5">' +
+      '<div class="flex items-center justify-between gap-2">' +
+        '<span class="font-semibold">' + esc(label) + '</span>' +
+        '<span class="font-mono text-[11px]">' + fmtNum(used) + ' / ' + fmtNum(limit) + (unit ? ' ' + esc(unit) : '') + ' <strong class="ml-1">(' + p + '%)</strong></span>' +
+      '</div>' +
+      '<div class="ai-progress-track"><div class="ai-progress-fill" style="width:' + p + '%; background:' + barColor(p) + ';"></div></div>' +
+    '</div>';
+  }
+
+  function renderQuotaUI() {
+    var st = loadState();
+    var d1Mb = Number((Number(fmtMb(st.storage.d1Bytes)) + Number(st.baseline.d1Mb || 0)).toFixed(2));
+    var r2Mb = Number((Number(fmtMb(st.storage.r2BooksBytes + st.storage.r2DeitiesBytes)) + Number(st.baseline.r2Mb || 0)).toFixed(2));
+    var kvMb = Number(((st.storage.kvKeys * 0.5) / 1024).toFixed(3));
+
+    var d1Pct = pct(d1Mb, LIMITS.d1StorageMb);
+    var r2Pct = pct(r2Mb, LIMITS.r2StorageMb);
+    var kvPct = pct(kvMb, LIMITS.kvStorageMb);
+
+    var setTxt = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+    var setHtml = function (id, h) { var el = document.getElementById(id); if (el) el.innerHTML = h; };
+    var setBar = function (id, p) { var el = document.getElementById(id); if (el) { el.style.width = p + '%'; el.style.background = barColor(p); } };
+    var setBadge = function (id, txt, cls) { var el = document.getElementById(id); if (el) { el.textContent = txt; el.className = cls; } };
+
+    setTxt('qDayKeyBadge', 'UTC ' + st.dayKey);
+    setTxt('qMonthKeyBadge', 'UTC ' + st.monthKey);
+    setTxt('qLastUpdated', st.updatedAt ? 'Last snapshot: ' + new Date(st.updatedAt).toLocaleTimeString() : 'No push/pull recorded yet');
+
+    setHtml('qD1StorageVal', d1Mb + ' MB <span class="text-xs font-normal" style="color:var(--ink-muted);">/ 5,120 MB (5 GB)</span>');
+    setBadge('qD1StoragePct', d1Pct + '%', badgeClass(d1Pct));
+    setBar('qD1StorageBar', d1Pct);
+    setTxt('qD1StorageNote', st.storage.booksCount + ' D1 books • ' + fmtNum(st.storage.shlokasCount) + ' indexed shlokas • ' + st.storage.deitiesCount + ' deities');
+
+    setHtml('qR2StorageVal', r2Mb + ' MB <span class="text-xs font-normal" style="color:var(--ink-muted);">/ 10,240 MB (10 GB)</span>');
+    setBadge('qR2StoragePct', r2Pct + '%', badgeClass(r2Pct));
+    setBar('qR2StorageBar', r2Pct);
+    setTxt('qR2StorageNote', st.storage.chunksCount + ' encrypted R2 chunks • ' + st.storage.deitiesCount + ' HD deity photos (Egress ₹0)');
+
+    setHtml('qKvStorageVal', kvMb + ' MB <span class="text-xs font-normal" style="color:var(--ink-muted);">/ 1,024 MB (1 GB)</span>');
+    setBadge('qKvStoragePct', kvPct + '%', badgeClass(kvPct));
+    setBar('qKvStorageBar', kvPct);
+    setTxt('qKvStorageNote', fmtNum(st.storage.kvKeys) + ' blind index keys tracked (free-tier safe)');
+
+    var totalDailyD1Reads = Number(st.daily.d1Reads || 0) + Number(st.baseline.dailyD1Reads || 0);
+    setHtml('qDailyRows', [
+      renderMeterRow('D1 Rows Read', totalDailyD1Reads, LIMITS.dailyD1Reads, 'rows'),
+      renderMeterRow('D1 Rows Written', st.daily.d1Writes, LIMITS.dailyD1Writes, 'rows'),
+      renderMeterRow('KV Reads', st.daily.kvReads, LIMITS.dailyKvReads, 'ops'),
+      renderMeterRow('KV Writes', st.daily.kvWrites, LIMITS.dailyKvWrites, 'ops'),
+      renderMeterRow('Worker Requests (Admin)', st.daily.workerReqs, LIMITS.dailyWorkerReqs, 'req')
+    ].join(''));
+
+    var totalMonthlyR2B = Number(st.monthly.r2ClassB || 0) + Number(st.baseline.monthlyR2ClassB || 0);
+    setHtml('qMonthlyRows', [
+      renderMeterRow('R2 Class A Ops (PUT / POST / LIST)', st.monthly.r2ClassA, LIMITS.monthlyR2ClassA, 'ops'),
+      renderMeterRow('R2 Class B Ops (GET / HEAD)', totalMonthlyR2B, LIMITS.monthlyR2ClassB, 'ops'),
+      renderMeterRow('R2 Monthly Storage Allowance', r2Mb, LIMITS.r2StorageMb, 'MB'),
+      '<div class="soft-panel rounded-xl p-2.5 flex items-center justify-between">' +
+        '<span class="font-semibold">R2 Public Egress Bandwidth</span>' +
+        '<span class="badge-pill bg-emerald-100 text-emerald-800">Unlimited • ₹0</span>' +
+      '</div>'
+    ].join(''));
+
+    var checks = [
+      { title: 'Cloudflare Edge (D1 + R2 + KV)', ok: st.health.edgeReady === true, pending: st.health.edgeReady === null, detail: st.health.edgeDetail },
+      { title: '3-Agent Master Pipeline', ok: st.health.agentStatus === 'Verified', pending: st.health.agentStatus === 'Idle', detail: st.health.agentDetail },
+      { title: 'Main App (vedaflow.me)', ok: st.health.mainAppReachable === true, pending: st.health.mainAppReachable === null, detail: st.health.mainAppDetail },
+      { title: '4-Part Sync Organization', ok: st.storage.booksCount > 0 || st.health.agentStatus === 'Verified', pending: st.storage.booksCount === 0 && st.health.agentStatus === 'Idle', detail: st.health.syncProtocol + ' • Zero-Call Monitor Active' }
+    ];
+    var okCount = 0;
+    var cardsHtml = '';
+    for (var i = 0; i < checks.length; i++) {
+      var c = checks[i];
+      if (c.ok) okCount++;
+      var pillCls = c.ok ? 'badge-pill bg-emerald-100 text-emerald-800' : c.pending ? 'badge-pill bg-amber-100 text-amber-800' : 'badge-pill bg-red-100 text-red-800';
+      var pillTxt = c.ok ? 'Organized' : c.pending ? 'Standby' : 'Check';
+      cardsHtml += '<div class="soft-panel rounded-xl p-3.5 space-y-1.5">' +
+        '<div class="flex items-center justify-between gap-2"><strong class="text-xs">' + esc(c.title) + '</strong><span class="' + pillCls + '">' + pillTxt + '</span></div>' +
+        '<div class="text-[11px] leading-relaxed" style="color:var(--ink-muted);">' + esc(c.detail) + '</div>' +
+      '</div>';
+    }
+    setHtml('qHealthMatrix', cardsHtml);
+    setBadge('qFlowScorePill', okCount + '/4 Healthy', okCount >= 3 ? 'badge-pill bg-emerald-100 text-emerald-800' : 'badge-pill bg-amber-100 text-amber-800');
+    setBadge('qOverallVerdict', okCount >= 3 ? 'Highly Organized' : 'Sync / Check Pending', okCount >= 3 ? 'badge-pill bg-emerald-100 text-emerald-800' : 'badge-pill bg-amber-100 text-amber-800');
+
+    setTxt('qEventCountBadge', st.events.length + ' events');
+    if (!st.events.length) {
+      setHtml('qPushPullLog', '<div class="soft-panel rounded-xl p-3" style="color:var(--ink-muted);">Koi Push ya Pull abhi record nahi hua hai. Jaise hi aap Drive Pull, 3-Agent Pipeline, ya Edge Push chalayenge, uski puri quota aur health detail bina extra API call ke yahan aa jayegi.</div>');
+    } else {
+      var logHtml = '';
+      for (var j = 0; j < st.events.length; j++) {
+        var ev = st.events[j];
+        var kCls = ev.ok ? 'badge-pill bg-emerald-100 text-emerald-800' : 'badge-pill bg-red-100 text-red-800';
+        logHtml += '<div class="soft-panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="min-w-0"><span class="' + kCls + ' mr-1.5">' + esc(ev.kind) + '</span><strong>' + esc(ev.title) + '</strong><div class="text-[11px] mt-0.5" style="color:var(--ink-muted);">' + esc(ev.detail) + '</div></div>' +
+          '<span class="text-[11px] font-mono shrink-0" style="color:var(--ink-muted);">' + new Date(ev.time).toLocaleTimeString() + '</span>' +
+        '</div>';
+      }
+      setHtml('qPushPullLog', logHtml);
+    }
+  }
+
+  /* ===== Passive Fetch Observer (ZERO extra D1/R2/KV calls) ===== */
+  if (window.fetch && !window.__vfQuotaFetchWrapped) {
+    window.__vfQuotaFetchWrapped = true;
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var promise = origFetch(input, init);
+      if (url.indexOf('/api/') !== -1) {
+        promise.then(function (res) {
+          try {
+            var st = loadState();
+            st.daily.workerReqs = (st.daily.workerReqs || 0) + 1;
+            var ct = (res && res.headers && res.headers.get('content-type')) || '';
+            if (ct.indexOf('application/json') === -1 || !res.clone) {
+              saveState(st);
+              return;
+            }
+            res.clone().json().then(function (data) {
+              try {
+                var s = loadState();
+                s.daily.workerReqs = (s.daily.workerReqs || 0) + 1;
+                if (url.indexOf('/api/vedacipher/d1/books') !== -1 && Array.isArray(data && data.books)) {
+                  var r2B = 0, shl = 0, chk = 0;
+                  for (var i = 0; i < data.books.length; i++) {
+                    r2B += Number(data.books[i].encryptedBytes || 0);
+                    shl += Number(data.books[i].totalShlokas || 0);
+                    chk += Number(data.books[i].totalChunks || 0);
+                  }
+                  s.storage.booksCount = data.books.length;
+                  s.storage.shlokasCount = shl;
+                  s.storage.chunksCount = chk;
+                  s.storage.r2BooksBytes = r2B;
+                  s.storage.d1Bytes = (shl * 420) + (data.books.length * 2048) + (s.storage.deitiesCount * 1024);
+                  s.daily.d1Reads += Math.max(1, data.books.length);
+                  pushEvent(s, 'PULL', 'D1 Books Snapshot', data.books.length + ' books • ' + shl + ' shlokas • ' + fmtMb(r2B) + ' MB R2', res.ok);
+                } else if (url.indexOf('/api/vedacipher/deities') !== -1 && Array.isArray(data && data.deities)) {
+                  var dBytes = 0;
+                  for (var d = 0; d < data.deities.length; d++) dBytes += Number(data.deities[d].sizeBytes || 0);
+                  s.storage.deitiesCount = data.deities.length;
+                  s.storage.r2DeitiesBytes = dBytes;
+                  s.daily.d1Reads += Math.max(1, data.deities.length);
+                } else if (url.indexOf('/api/vedacipher/confirm-push') !== -1 && data && data.result) {
+                  var r = data.result;
+                  s.daily.d1Writes += Number(r.d1Indexed || r.totalShlokas || 1) + 1;
+                  s.daily.kvWrites += Number(r.kvIndexed || 0);
+                  s.storage.kvKeys += Number(r.kvIndexed || 0);
+                  s.monthly.r2ClassA += Number(r.totalChunks || 1);
+                  s.storage.r2BooksBytes += Number(r.encryptedBytes || 0);
+                  s.storage.chunksCount += Number(r.totalChunks || 0);
+                  s.storage.shlokasCount += Number(r.totalShlokas || 0);
+                  s.storage.booksCount += 1;
+                  s.health.syncProtocol = 'v5.2.4 Synced (' + (r.title || 'Book') + ')';
+                  pushEvent(s, 'PUSH', 'Edge Push: ' + (r.title || 'Book'), 'R2 chunks: ' + (r.totalChunks || 0) + ' • D1 rows: ' + (r.d1Indexed || 0) + ' • KV: ' + (r.kvIndexed || 0), res.ok);
+                } else if (url.indexOf('/api/vedacipher/d1/books/') !== -1 && url.indexOf('/chunk/') !== -1) {
+                  s.monthly.r2ClassB += 1;
+                  pushEvent(s, 'PULL', 'R2 Chunk Read', '1 Class B read tracked passively', res.ok);
+                } else if (url.indexOf('/api/vedacipher/status') !== -1 && data && data.edge) {
+                  var e = data.edge;
+                  var ready = Boolean(e.vedaMasterKeyConfigured && e.vedaIndexKeyConfigured && e.r2Configured && e.d1Configured);
+                  s.health.edgeReady = ready;
+                  s.health.edgeDetail = 'R2:' + (e.r2Configured ? 'OK' : 'Off') + ' • D1:' + (e.d1Configured ? 'OK' : 'Off') + ' • KV:' + (e.kvConfigured ? 'OK' : 'Off');
+                } else if (url.indexOf('/api/sync/main-health') !== -1 && data) {
+                  s.health.mainAppReachable = Boolean(data.reachable);
+                  s.health.mainAppDetail = data.reachable ? ('Online (' + data.latencyMs + 'ms) • ' + (data.url || 'vedaflow.me')) : ('Offline • ' + (data.url || 'vedaflow.me'));
+                  pushEvent(s, 'SYNC', 'Main App Health Check', s.health.mainAppDetail, Boolean(data.reachable));
+                } else if (url.indexOf('/api/sync/push/') !== -1 && data) {
+                  s.health.mainAppReachable = res.ok;
+                  s.health.mainAppDetail = data.responseMessage || 'Pushed to Main App';
+                  pushEvent(s, 'PUSH', 'Main App Sync Push', s.health.mainAppDetail, res.ok);
+                } else if (url.indexOf('/api/master-intelligence/pipeline') !== -1) {
+                  s.health.agentStatus = res.ok ? 'Verified' : 'Error';
+                  var cnt = (data && data.report && data.report.processedCount) || 0;
+                  s.health.agentDetail = res.ok ? ('4-Part pipeline verified (' + cnt + ' item)') : ((data && data.error) || 'Pipeline failed');
+                  pushEvent(s, 'AGENT', '3-Agent Master Pipeline', s.health.agentDetail, res.ok);
+                } else if (url.indexOf('/api/master-intelligence/approve') !== -1) {
+                  pushEvent(s, 'PUSH', 'Field-Level Approval Saved', res.ok ? '4-part approval flags recorded' : 'Approval failed', res.ok);
+                } else if (url.indexOf('/api/drive/') !== -1 && url.indexOf('/files') === -1) {
+                  pushEvent(s, 'PULL', 'Google Drive Operation', url.split('?')[0], res.ok);
+                }
+                saveState(s);
+                var tabEl = document.getElementById('tab-quota');
+                if (tabEl && !tabEl.classList.contains('hidden')) renderQuotaUI();
+              } catch (_) {}
+            }).catch(function () {});
+          } catch (_) {}
+          return res;
+        });
+      }
+      return promise;
+    };
+  }
+
+  /* ===== Button Handlers (ALL Zero DB Calls) ===== */
+  var quotaTabBtn = document.querySelector('.nav-btn[data-tab="quota"]');
+  if (quotaTabBtn) quotaTabBtn.addEventListener('click', function () { renderQuotaUI(); });
+
+  var pullBtn = document.getElementById('qPullLocalBtn');
+  if (pullBtn) pullBtn.addEventListener('click', function () { renderQuotaUI(); });
+
+  var calibDrawer = document.getElementById('qCalibDrawer');
+  var toggleCalibBtn = document.getElementById('qToggleCalibBtn');
+  var closeCalibBtn = document.getElementById('qCloseCalibBtn');
+  var saveCalibBtn = document.getElementById('qSaveCalibBtn');
+  var resetBtn = document.getElementById('qResetCountersBtn');
+
+  if (toggleCalibBtn && calibDrawer) {
+    toggleCalibBtn.addEventListener('click', function () {
+      var st = loadState();
+      var f1 = document.getElementById('qCalD1Mb'); if (f1) f1.value = st.baseline.d1Mb || 0;
+      var f2 = document.getElementById('qCalR2Mb'); if (f2) f2.value = st.baseline.r2Mb || 0;
+      var f3 = document.getElementById('qCalD1Reads'); if (f3) f3.value = st.baseline.dailyD1Reads || 0;
+      var f4 = document.getElementById('qCalR2ClassB'); if (f4) f4.value = st.baseline.monthlyR2ClassB || 0;
+      calibDrawer.classList.toggle('hidden');
+    });
+  }
+  if (closeCalibBtn && calibDrawer) closeCalibBtn.addEventListener('click', function () { calibDrawer.classList.add('hidden'); });
+  if (saveCalibBtn) {
+    saveCalibBtn.addEventListener('click', function () {
+      var st = loadState();
+      st.baseline.d1Mb = Number((document.getElementById('qCalD1Mb') || {}).value || 0);
+      st.baseline.r2Mb = Number((document.getElementById('qCalR2Mb') || {}).value || 0);
+      st.baseline.dailyD1Reads = Number((document.getElementById('qCalD1Reads') || {}).value || 0);
+      st.baseline.monthlyR2ClassB = Number((document.getElementById('qCalR2ClassB') || {}).value || 0);
+      pushEvent(st, 'CALIB', 'Baseline Calibrated (0 API Calls)', 'D1 ' + st.baseline.d1Mb + ' MB • R2 ' + st.baseline.r2Mb + ' MB', true);
+      saveState(st);
+      if (calibDrawer) calibDrawer.classList.add('hidden');
+      renderQuotaUI();
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      var fresh = defaultState();
+      saveState(fresh);
+      renderQuotaUI();
+    });
+  }
+
+  renderQuotaUI();
 })();
 </script>
 </body>
