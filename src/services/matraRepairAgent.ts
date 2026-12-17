@@ -117,16 +117,18 @@ export function repairDevanagariMatras(rawText: string): DeterministicRepairResu
     .normalize('NFC');
 
   const applyRule = (label: string, regex: RegExp, replacement: string) => {
+    const flags = regex.flags.includes('g') ? regex.flags : regex.flags + 'g';
+    const gRx = new RegExp(regex.source, flags);
+    const singleRx = new RegExp(regex.source, flags.replace('g', ''));
     let count = 0;
-    const next = text.replace(regex, (...args) => {
+    const next = text.replace(gRx, (matched) => {
       count++;
-      const match = args[0] as string;
-      return match.replace(new RegExp(regex.source, regex.flags.replace('g', '')), replacement);
+      return matched.replace(singleRx, replacement);
     });
     if (count > 0 && next !== text) {
       text = next;
       fixesApplied += count;
-      appliedRules.push(`${label} (${count})`);
+      appliedRules.push(label + " (" + count + ")");
     }
   };
 
@@ -188,8 +190,19 @@ export function repairDevanagariMatras(rawText: string): DeterministicRepairResu
   applyRule('Double danda -> ॥', /।{2}/gu, '॥');
   applyRule('Devanagari single pipe -> ।', /(?<=[\u0900-\u097F])[ \t]*\|(?!\|)/gu, '।');
 
+  const dParts = text.split("||");
+  let pCount = 0;
+  text = dParts.map((seg) => {
+    const sParts = seg.split("|");
+    if (sParts.length > 1) { pCount += sParts.length - 1; return sParts.join("।"); }
+    return seg;
+  }).join("॥");
+  if (pCount > 0) { fixesApplied += pCount; appliedRules.push("Danda normalized (" + pCount + ")"); }
   text = text
-    .normalize('NFC')
+    .replace(/यिकस/g, "य किस")
+    .replace(/[ 	]+।/g, "।")
+    .replace(/।(?=[ऀ-ॿ])/g, "। ")
+    .normalize("NFC")
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

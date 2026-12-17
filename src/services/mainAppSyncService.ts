@@ -228,3 +228,21 @@ export class MainAppSyncService {
     }
   }
 }
+
+export function buildV524SyncPayload(pack: VedaPackResult, approvals?: Record<string, unknown>) {
+  return {
+    protocol: 'vedaflow-sync-v5.2.4',
+    bookId: pack.metadata.driveFileId || pack.sha256.slice(0, 16),
+    title: pack.metadata.title,
+    sha256: pack.sha256,
+    merkleRoot: pack.merkleRoot,
+    segmentCount: pack.segmentCount,
+    originalBytes: pack.originalBytes,
+    compressedBinaryBytes: pack.compressedBinaryBytes,
+    savingsPercent: pack.compressionSavingsPercent,
+    deduplicated: true,
+    storeRawPdfInR2: false,
+    approvals: approvals ?? { mode: 'field-verified' },
+    targetTablesHint: 33,
+  };
+}

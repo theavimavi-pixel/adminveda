@@ -1,3 +1,4 @@
+import { runThreeAgentPipeline } from './services/masterScriptureAgent';
 import { createBiometricAuthRouter } from './routes/biometricAuth';
 import { createBookVaultRouter } from './routes/bookVault';
 import { createVedaCipherSyncRouter } from './routes/vedaCipherSync';
@@ -791,6 +792,29 @@ app.use('/api/auth/biometric', createBiometricAuthRouter(store, options?.dataDir
   });
 
   // Never leak internals: body-parser / multer errors keep their 4xx status, everything else is a bare 500.
+
+  app.post('/api/master-intelligence/pipeline', requireFounderAuth, async (req, res) => {
+    try {
+      const result = await runThreeAgentPipeline({
+        bookId: String(req.body?.bookId ?? 'granth'),
+        bookTitle: String(req.body?.bookTitle ?? 'Sanatan Granth'),
+        shlokas: Array.isArray(req.body?.shlokas) ? req.body.shlokas : [],
+        useOpenSourceAgent: Boolean(req.body?.useOpenSourceAgent),
+        ossTask: req.body?.ossTask,
+      });
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({ error: (err as Error).message });
+    }
+  });
+
+  app.post('/api/master-intelligence/approve', requireFounderAuth, (req, res) => {
+    const uid = String(req.body?.uid ?? '');
+    const fields = (req.body?.fields && typeof req.body.fields === 'object') ? req.body.fields : {};
+    store.appendAudit('FIELD_APPROVAL_UPDATED', env.FOUNDER_EMAIL, 'UID ' + uid + ' approved fields: ' + Object.keys(fields).join(','));
+    res.json({ ok: true, uid, fields, approvedAt: new Date().toISOString() });
+  });
+
   app.use((err: Error & { status?: number }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const status = err.status && err.status >= 400 && err.status < 500 ? err.status : 500;
     res.status(status).json({ error: status === 500 ? 'Internal server error' : 'Bad request' });

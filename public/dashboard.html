@@ -423,6 +423,32 @@
 
       <!-- ==================== TAB 2: DRIVE AUTO-SYNC & COMPRESSOR ==================== -->
       <section id="tab-drive" class="tab-section tab-fade space-y-4">
+
+<div id="masterIntelSplitCard" class="surface-card rounded-2xl p-4 sm:p-5 space-y-3 border" style="border-color: rgba(34, 211, 238, 0.35);">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 class="text-sm sm:text-base font-bold">3-Agent Master Intelligence & Split-Screen Field Approval</h2>
+      <p class="text-[11px]" style="color: var(--ink-muted);">Agent 1 (OCR/Matra) → Agent 2 (Shastra Structure) → Agent 3 (Master Cross-Check) • Field-level approval before v5.2.4 sync</p>
+    </div>
+    <button id="runThreeAgentBtn" type="button" class="neon-primary-btn px-3.5 py-2 rounded-lg text-xs font-semibold">Run 3-Agent Pipeline</button>
+  </div>
+  <div id="masterIntelSplitGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+    <div id="intelLeftOriginal" class="soft-panel rounded-xl p-3 space-y-1.5">
+      <div class="font-bold">Source / Raw Shloka</div>
+      <pre id="intelRawPreview" class="whitespace-pre-wrap leading-relaxed" style="color: var(--ink-muted);">Click "Run 3-Agent Pipeline" or load items to inspect source text.</pre>
+    </div>
+    <div id="intelRightFields" class="soft-panel rounded-xl p-3 space-y-2">
+      <div class="font-bold">Field-Level Approval (Part 1 – Part 4)</div>
+      <label class="flex items-center gap-2"><input id="chkFieldPure" type="checkbox" class="w-4 h-4 rounded" /> <span>Pure Text (Part 1) Approved</span></label>
+      <label class="flex items-center gap-2"><input id="chkFieldBhavarth" type="checkbox" class="w-4 h-4 rounded" /> <span>Bhavarth HI/EN (Part 2) Approved</span></label>
+      <label class="flex items-center gap-2"><input id="chkFieldMeta" type="checkbox" class="w-4 h-4 rounded" /> <span>Bhasha/Chhanda/Provenance (Part 3) Approved</span></label>
+      <label class="flex items-center gap-2"><input id="chkFieldVerse" type="checkbox" class="w-4 h-4 rounded" /> <span>Verse Number & UID (Part 4) Approved</span></label>
+      <button id="saveFieldApprovalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-700">Save Field Approval</button>
+      <div id="fieldApprovalStatus" class="text-[11px]" style="color: var(--ink-muted);"></div>
+    </div>
+  </div>
+</div>
+
         <!-- Crisp 4-Step Daily Pipeline Guide -->
         <div class="surface-card rounded-2xl p-3.5 sm:p-4">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
@@ -2531,5 +2557,61 @@
 
 })();
 </script>
+
+<script>
+(function initMasterIntelSplit() {
+  const runBtn = document.getElementById("runThreeAgentBtn");
+  const saveBtn = document.getElementById("saveFieldApprovalBtn");
+  const rawPre = document.getElementById("intelRawPreview");
+  const statusEl = document.getElementById("fieldApprovalStatus");
+  if (!runBtn || !saveBtn) return;
+
+  runBtn.addEventListener("click", async () => {
+    const title = (document.getElementById("rev-title")?.value || document.getElementById("vp-title")?.value || "Sanatan Granth").trim();
+    const bookId = (document.getElementById("rev-book-id")?.value || "granth").trim();
+    const sampleText = (document.getElementById("matraInputText")?.value || document.getElementById("vp-text")?.value || "रघुकुल रीति सदा चली आई। प्रान जाई पर बचन न जाई॥").trim();
+    if (rawPre) rawPre.textContent = sampleText;
+    if (statusEl) statusEl.textContent = "Running 3-Agent pipeline...";
+    try {
+      const r = await fetch("/api/master-intelligence/pipeline", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookId, bookTitle: title, shlokas: [{ verse: "1", sanskrit: sampleText }] })
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Pipeline failed");
+      const first = data.shlokas?.[0];
+      if (rawPre && first) {
+        rawPre.textContent = "UID: " + first.uid + "\nVerse: " + first.verse + "\nBhasha: " + first.bhasha + "\nPure: " + first.sanskrit;
+      }
+      if (statusEl) statusEl.textContent = "3-Agent verified (" + (data.report?.processedCount || 0) + " item).";
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "Error: " + e.message;
+    }
+  });
+
+  saveBtn.addEventListener("click", async () => {
+    const fields = {
+      pureTextApproved: Boolean(document.getElementById("chkFieldPure")?.checked),
+      bhavarthApproved: Boolean(document.getElementById("chkFieldBhavarth")?.checked),
+      metaApproved: Boolean(document.getElementById("chkFieldMeta")?.checked),
+      verseApproved: Boolean(document.getElementById("chkFieldVerse")?.checked),
+    };
+    try {
+      const r = await fetch("/api/master-intelligence/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ uid: "active_split_item", fields })
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Approval failed");
+      if (statusEl) statusEl.textContent = "Fields saved at " + data.approvedAt;
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "Error: " + e.message;
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

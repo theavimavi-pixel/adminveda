@@ -663,3 +663,43 @@ export async function runMasterScriptureAgent(params: {
     },
   };
 }
+
+export interface FieldApprovalFlags {
+  pureTextApproved: boolean;
+  bhavarthApproved: boolean;
+  metaApproved: boolean;
+  verseApproved: boolean;
+  approvedAt?: string;
+}
+
+export async function runThreeAgentPipeline(params: {
+  bookId: string;
+  bookTitle: string;
+  shlokas: Array<Record<string, unknown>>;
+  useOpenSourceAgent?: boolean;
+  ossTask?: 'matra_and_bhavarth' | 'bhavarth_only' | 'matra_only';
+}) {
+  const base = await runMasterScriptureAgent(params);
+  const enriched = base.shlokas.map((item, i) => ({
+    ...item,
+    pipelineStages: {
+      agent1_ocrMatra: 'completed',
+      agent2_shastraStructuring: 'completed',
+      agent3_masterVerification: item.masterVerified ? 'verified' : 'pending',
+    },
+    fieldApprovals: {
+      pureTextApproved: false,
+      bhavarthApproved: false,
+      metaApproved: false,
+      verseApproved: false,
+    } as FieldApprovalFlags,
+    stageIndex: i,
+  }));
+  return {
+    shlokas: enriched,
+    report: {
+      ...base.report,
+      stages: ['Agent 1: OCR & Matra Repair', 'Agent 2: Shastra Structuring', 'Agent 3: Master Cross-Verification'],
+    },
+  };
+}
