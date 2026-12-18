@@ -71,7 +71,7 @@ export interface MainAppStructuredShloka {
 
 export interface MasterAiAssistResult {
   usedExternalAi: boolean;
-  provider: 'groq' | 'openai' | 'offline_deterministic';
+  provider: 'gemini' | 'groq' | 'openai' | 'offline_deterministic';
   model: string;
   durationMs: number;
   howAiAssisted: string;
