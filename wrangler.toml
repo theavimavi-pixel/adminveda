@@ -16,8 +16,8 @@ binding = "ASSETS"
 # Optional:
 #   npx wrangler secret put FOUNDER_PASSWORD
 # [vars]
-# FOUNDER_EMAIL = "you@gmail.com"
-# BACKEND_URL = "https://your-node-backend.example.com"
+ FOUNDER_EMAIL = "contactadminveda@gmail.com"
+ BACKEND_URL = "https://adminveda.onrender.com"
 
 # Persistent brute-force lockout (per client IP)
 [[durable_objects.bindings]]
