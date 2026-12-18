@@ -57,7 +57,7 @@ function parseJsonStrict(raw) {
 }
 async function callOpenAiCompatible(params) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), params.timeoutMs ?? 24_000);
+    const timer = setTimeout(() => controller.abort(), params.timeoutMs ?? 9_000);
     try {
         const res = await fetch(`${params.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
             method: 'POST',
@@ -97,7 +97,7 @@ function buildProviderChain(requested) {
             provider: 'gemini',
             baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
             apiKey: (env_1.env.GEMINI_API_KEY || '').trim(),
-            models: [...new Set([(env_1.env.GEMINI_MODEL || '').trim() || 'gemini-3.8-flash', (env_1.env.GEMINI_FALLBACK_MODEL || '').trim() || 'gemini-3.5-flash'])],
+            models: [...new Set([(env_1.env.GEMINI_MODEL || '').trim() || 'gemini-3.8-flash', (env_1.env.GEMINI_FALLBACK_MODEL || '').trim() || 'gemini-3.5-flash', 'gemini-3.1-flash-lite'])],
         }
         : null;
     const groqEntry = env_1.env.GROQ_API_KEY.trim()
