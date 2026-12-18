@@ -1,4 +1,4 @@
-const CACHE_NAME = "vedaflow-admin-vault-v31";
+const CACHE_NAME = "vedaflow-admin-vault-v32";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

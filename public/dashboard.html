@@ -1485,8 +1485,12 @@
     const res = await fetch(path, { credentials: "include", ...opts });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) {
-      window.location.replace("./index.html");
-      throw new Error("Session expired");
+      const me = await fetch("/api/auth/me", { credentials: "include" }).then((r) => r.json()).catch(() => null);
+      if (!me || !me.authenticated) {
+        window.location.replace("./index.html");
+        throw new Error("Session expired");
+      }
+      throw new Error("Backend auth mismatch (401) on " + path + " ? Render aur Worker ke SESSION_SECRET/FOUNDER_EMAIL match check karein.");
     }
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
@@ -1650,7 +1654,11 @@
       appView.classList.remove("hidden");
       appView.classList.add("flex");
       syncBioUI();
-      await refreshAll();
+      try {
+        await refreshAll();
+      } catch (loadErr) {
+        showToast("Backend load error: " + (loadErr && loadErr.message ? loadErr.message : "check Render logs"), "danger");
+      }
       if (new URLSearchParams(window.location.search).get("google") === "connected") {
         showToast("Gmail & Google Drive connected!", "success");
       }
@@ -1659,21 +1667,7 @@
     }
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (suppressAutoLock) return;
-    if (document.visibilityState === "hidden") {
-      try { sessionStorage.setItem("vf_autolocked", "1"); } catch (_) {}
-      fetch("/api/auth/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
-    } else if (document.visibilityState === "visible") {
-      const wasLocked = (() => {
-        try { return sessionStorage.getItem("vf_autolocked") === "1"; } catch (_) { return false; }
-      })();
-      if (wasLocked) {
-        try { sessionStorage.removeItem("vf_autolocked"); } catch (_) {}
-        window.location.replace("./index.html?locked=1");
-      }
-    }
-  });
+  // Disabled aggressive instant logout on tab switch/minimize; use manual Lock/Logout buttons (8h server cookie stays active).
 
   document.getElementById("vp-file").addEventListener("click", () => {
     suppressAutoLock = true;
