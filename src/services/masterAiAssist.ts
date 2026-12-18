@@ -10,13 +10,13 @@
  */
 import { env } from '../config/env';
 
-export type MasterAiProviderPreference = 'auto' | 'groq' | 'openai' | 'disabled';
+export type MasterAiProviderPreference = 'auto' | 'gemini' | 'groq' | 'openai' | 'disabled';
 
 export interface MasterAiStatus {
   providerPreference: MasterAiProviderPreference;
   groqConfigured: boolean;
   openaiConfigured: boolean;
-  activeDefaultProvider: 'groq' | 'openai' | 'offline_deterministic';
+  activeDefaultProvider: 'gemini' | 'groq' | 'openai' | 'offline_deterministic';
   groqModels: string[];
   openaiModels: string[];
   ready: boolean;
@@ -192,6 +192,7 @@ function buildProviderChain(
       }
     : null;
 
+  if (pref === 'gemini') return [geminiEntry, groqEntry, openaiEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
   if (pref === 'groq') return [geminiEntry, groqEntry, openaiEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
   if (pref === 'openai') return [openaiEntry, groqEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
   // auto: Groq first (fast millisecond-class LPU inference), automatic fallback to OpenAI

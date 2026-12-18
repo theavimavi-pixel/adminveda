@@ -116,6 +116,8 @@ function buildProviderChain(requested) {
             models: [...new Set([env_1.env.OPENAI_MODEL.trim() || 'gpt-4o-mini', env_1.env.OPENAI_FALLBACK_MODEL.trim() || 'gpt-4.1-mini'])],
         }
         : null;
+    if (pref === 'gemini')
+        return [geminiEntry, groqEntry, openaiEntry].filter((x) => Boolean(x));
     if (pref === 'groq')
         return [geminiEntry, groqEntry, openaiEntry].filter((x) => Boolean(x));
     if (pref === 'openai')
