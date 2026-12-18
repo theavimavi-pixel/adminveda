@@ -71,7 +71,7 @@ const envSchema = z.object({
   CF_WORKERS_AI_MODEL: z.string().optional().default('@cf/qwen/qwen2.5-7b-instruct-fp8'),
 
   // Admin Master Agent Dual AI Assist (OpenAI + Groq — BOTH OPEN for Founder API Keys)
-  MASTER_AI_PROVIDER: z.enum(['auto', 'groq', 'openai', 'disabled']).default('auto'),
+  MASTER_AI_PROVIDER: z.enum(['gemini', 'auto', 'groq', 'openai', 'disabled']).default('gemini'),
   GROQ_API_KEY: z.string().optional().default(''),
   GROQ_BASE_URL: z.string().optional().default('https://api.groq.com/openai/v1'),
   GROQ_MODEL: z.string().optional().default('llama-3.3-70b-versatile'),
