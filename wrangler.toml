@@ -15,11 +15,13 @@ binding = "ASSETS"
 #   npx wrangler secret put PROXY_SECRET        (32+ chars, same value as PROXY_SECRET in the backend .env)
 # Optional:
 #   npx wrangler secret put FOUNDER_PASSWORD
-# [vars]
- FOUNDER_EMAIL = "contactadminveda@gmail.com"
- BACKEND_URL = "https://adminveda.onrender.com"
 
 # Persistent brute-force lockout (per client IP)
+
+[vars]
+FOUNDER_EMAIL = "contactadminveda@gmail.com"
+BACKEND_URL = "https://adminveda.onrender.com"
+
 [[durable_objects.bindings]]
 name = "RATE_LIMITER"
 class_name = "RateLimiter"
