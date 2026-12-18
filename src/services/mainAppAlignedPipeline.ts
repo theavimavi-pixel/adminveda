@@ -629,14 +629,8 @@ export function buildIdempotentMainAppD1Statements(params: {
     if (chunkInfo && blindHash) {
       stmts.push({
         name: `upsert_blind_${passageId}`,
-        sql: `INSERT INTO vedacipher_blind_index (blind_hash, r2_key, index_in_chunk, book_id, updated_at)
-              VALUES (?, ?, ?, ?, ?)
-              ON CONFLICT(blind_hash) DO UPDATE SET
-                r2_key = excluded.r2_key,
-                index_in_chunk = excluded.index_in_chunk,
-                updated_at = excluded.updated_at
-              WHERE vedacipher_blind_index.r2_key != excluded.r2_key
-                 OR vedacipher_blind_index.index_in_chunk != excluded.index_in_chunk;`,
+        sql: `INSERT OR REPLACE INTO vedacipher_blind_index (blind_hash, r2_key, index_in_chunk, book_id, updated_at)
+              VALUES (?, ?, ?, ?, ?);`,
         params: [blindHash, chunkInfo.r2Key, chunkInfo.indexInChunk, card.bookId, nowIso],
       });
     }
