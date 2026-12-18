@@ -74,6 +74,8 @@ const envSchema = zod_1.z.object({
     OPENAI_API_KEY: zod_1.z.string().optional().default(''),
     OPENAI_BASE_URL: zod_1.z.string().optional().default('https://api.openai.com/v1'),
     OPENAI_MODEL: zod_1.z.string().optional().default('gpt-4o-mini'),
+    GEMINI_MODEL: zod_1.z.string().optional().default('gemini-3.8-flash'),
+    GEMINI_FALLBACK_MODEL: zod_1.z.string().optional().default('gemini-3.5-flash'),
     OPENAI_FALLBACK_MODEL: zod_1.z.string().optional().default('gpt-4.1-mini'),
     // Enterprise Control Center AI Budget Gate (DISABLED by default; zero automatic paid fallback)
     ENTERPRISE_AI_BUDGET_ENABLED: zod_1.z
