@@ -1423,7 +1423,7 @@ class MainAppAlignedPipelineService {
                     reconciliation: {
                         passed: false,
                         status: 'PARTIAL_FAILURE',
-                        summary: `R2 verified (${allR2Verified}) but D1 failed at statement ${d1Report.succeededCount + 1}/${d1Report.statementCount}. Safe to call retry-sync without re-uploading verified R2 objects.`,
+                        summary: `R2 verified (${allR2Verified}) but D1 failed at statement ${d1Report.succeededCount + 1}/${d1Report.statementCount}: ${d1Report.statements.find((s) => !s.success)?.error || "unknown"}`,
                     },
                     retryCount,
                     startedAt,
