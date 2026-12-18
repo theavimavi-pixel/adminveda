@@ -204,7 +204,7 @@ export interface AlignedPipelineSession {
   internalSourceName: string;
   internalDriveFileId?: string;
   preferredAiProvider: MasterAiProviderPreference;
-  aiProviderUsed: 'groq' | 'openai' | 'offline_deterministic';
+  aiProviderUsed: 'gemini' | 'groq' | 'openai' | 'offline_deterministic';
   aiModelUsed: string;
   howAiAssisted: string;
   rawInputText: string;
