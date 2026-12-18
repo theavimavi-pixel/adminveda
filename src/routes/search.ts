@@ -28,8 +28,9 @@ export function createSearchRouter(apiKey: string, store: VaultStore, secret: st
         .filter(([, p]) => isApproved(p, log, valid))
         .map(([, p]) => ({
           key: fingerprint(p),
+          // Scrub internal PDF filenames & Drive file IDs so they never become user-facing scripture citations.
           info: { title: p.metadata.title, author: p.metadata.author, category: p.metadata.epistemologicalCategory,
-            sourceFile: p.metadata.sourceFile, driveFileId: p.metadata.driveFileId, sha256: p.sha256 },
+            sha256: p.sha256 },
           load: async () => (await decompressFromVedaPack(p.token, secret)).text,
         })));
     }).catch((err) => { version = ''; throw err; });

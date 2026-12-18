@@ -129,7 +129,7 @@ export class MainAppSyncService {
       throw new Error('Not approved yet. Proofread and approve it at /api/bookvault/review');
     }
 
-    const endpoint = `${env.VEDAFLOW_MAIN_API_URL.replace(/\/$/, '')}/admin/shastra/ingest`;
+    const endpoint = `${env.VEDAFLOW_MAIN_API_URL.replace(/\/$/, '')}/knowledge/ingest`;
 
     if (!env.VEDAFLOW_ADMIN_API_KEY) {
       if (pack.segments.length > 0) {
@@ -162,37 +162,24 @@ export class MainAppSyncService {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-Veda-Admin-Key': env.VEDAFLOW_ADMIN_API_KEY,
-            'X-Veda-Reviewer-Id': 'vedaflow-admin',
+            'X-API-Key': env.VEDAFLOW_ADMIN_API_KEY,
           },
           body: JSON.stringify({
-            originalText: segText,
-            canonicalRefKey: `${packId}:part_${seg.index + 1}`,
-            verseNumber:
+            title:
               pack.segmentCount > 1
-                ? `Part ${seg.index + 1}/${pack.segmentCount}`
-                : 'Full',
-            scripture: {
-              canonicalTitle: pack.metadata.title,
-              originalLanguage: pack.metadata.language ?? 'sa',
-              traditionCategory: pack.metadata.epistemologicalCategory ?? 'traditional_interpretation',
-            },
-            edition: {
-              editionTitle: `${pack.metadata.title} (VedaPack)`,
-              editorOrCompiler: pack.metadata.author ?? 'Uploaded via Founder Admin',
-              publisher: 'VedaFlow Admin Vault',
-              originalLanguage: pack.metadata.language ?? 'sa',
-            },
-            source: {
-              sourceClass: 'G',
-              institutionOrPublisher: pack.metadata.author ?? 'VedaFlow Admin Vault',
-              sourceTitle: pack.metadata.title,
-              archiveIdentifier: `vedapack:${packId}:${seg.index + 1}:${seg.sha256.slice(0, 12)}`,
-            },
-            ingestionMethod: 'manual_scholar',
-            approvalStatus: 'pending_review',
-            verificationStatus: 'YELLOW',
-            citationEvidence: `vedapack:${packId}:merkle:${pack.merkleRoot.slice(0, 16)}`,
+                ? `${pack.metadata.title} [Part ${seg.index + 1}/${pack.segmentCount}]`
+                : pack.metadata.title,
+            rawText: segText,
+            sourceFormat: 'txt',
+            domain: 'vedic_literature',
+            language: pack.metadata.language ?? 'sa',
+            authorOrAttribution: pack.metadata.author ?? 'Uploaded via Founder Admin',
+            epistemologicalCategory:
+              pack.metadata.epistemologicalCategory ?? 'traditional_interpretation',
+            vedapackSegmentToken: seg.token,
+            segmentSha256: seg.sha256,
+            bookMerkleRoot: pack.merkleRoot,
+            bookSha256: pack.sha256,
           }),
         });
 
@@ -240,22 +227,4 @@ export class MainAppSyncService {
       return record;
     }
   }
-}
-
-export function buildV524SyncPayload(pack: VedaPackResult, approvals?: Record<string, unknown>) {
-  return {
-    protocol: 'vedaflow-sync-v5.2.4',
-    bookId: pack.metadata.driveFileId || pack.sha256.slice(0, 16),
-    title: pack.metadata.title,
-    sha256: pack.sha256,
-    merkleRoot: pack.merkleRoot,
-    segmentCount: pack.segmentCount,
-    originalBytes: pack.originalBytes,
-    compressedBinaryBytes: pack.compressedBinaryBytes,
-    savingsPercent: pack.compressionSavingsPercent,
-    deduplicated: true,
-    storeRawPdfInR2: false,
-    approvals: approvals ?? { mode: 'field-verified' },
-    targetTablesHint: 33,
-  };
 }

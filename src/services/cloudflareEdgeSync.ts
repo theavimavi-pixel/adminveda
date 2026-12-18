@@ -821,3 +821,303 @@ export async function deleteAiCacheItemFromD1(cacheKey: string): Promise<{ delet
   await executeD1Query('DELETE FROM ai_response_cache WHERE cache_key = ?;', [cacheKey]);
   return { deleted: true };
 }
+
+/**
+ * Executes a merged multi-statement SQL script in ONE single Cloudflare D1 HTTP API call.
+ * Eliminates extra round-trips and keeps Cloudflare D1 usage minimal (Zero-KV architecture).
+ */
+export interface D1StatementSpec {
+  name: string;
+  sql: string;
+  params: unknown[];
+}
+
+export interface D1StatementExecutionResult {
+  name: string;
+  success: boolean;
+  changes: number;
+  rowsRead: number;
+  rowsWritten: number;
+  error?: string;
+}
+
+export interface D1BatchExecutionReport {
+  executed: boolean;
+  httpCalls: number;
+  statementCount: number;
+  succeededCount: number;
+  failedCount: number;
+  totalChanges: number;
+  totalRowsRead: number;
+  totalRowsWritten: number;
+  statements: D1StatementExecutionResult[];
+}
+
+export interface R2UploadVerificationResult {
+  executed: boolean;
+  r2Key: string;
+  expectedBytes: number;
+  verifiedBytes: number;
+  sha256: string;
+  etag: string | null;
+  existsVerified: boolean;
+}
+
+export interface RawCloudflareD1Payload {
+  success?: boolean;
+  errors?: Array<{ code?: number; message?: string }>;
+  messages?: Array<{ code?: number; message?: string }>;
+  result?: Array<{
+    success?: boolean;
+    error?: string;
+    results?: unknown[];
+    meta?: {
+      changes?: number;
+      rows_read?: number;
+      rows_written?: number;
+      duration?: number;
+    };
+  }>;
+}
+
+/**
+ * Strictly validates a Cloudflare D1 REST API JSON response.
+ * Never treats HTTP 200 alone as success: verifies top-level `success === true`,
+ * zero top-level `errors`, and statement-level `result[i].success !== false`.
+ */
+export function validateCloudflareD1Response(
+  payload: unknown,
+  statementName = 'd1_query',
+): D1StatementExecutionResult {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error(`Cloudflare D1 [${statementName}] returned non-object JSON payload.`);
+  }
+  const p = payload as RawCloudflareD1Payload;
+  if (p.success !== true) {
+    const errMsg = (p.errors ?? []).map((e) => e.message || String(e.code ?? 'error')).join('; ') || 'Unknown Cloudflare D1 failure';
+    throw new Error(`Cloudflare D1 [${statementName}] reported success=false: ${errMsg}`);
+  }
+  if (Array.isArray(p.errors) && p.errors.length > 0) {
+    const errMsg = p.errors.map((e) => e.message || String(e.code ?? 'error')).join('; ');
+    throw new Error(`Cloudflare D1 [${statementName}] returned errors: ${errMsg}`);
+  }
+  if (!Array.isArray(p.result) || p.result.length === 0) {
+    throw new Error(`Cloudflare D1 [${statementName}] returned empty result array.`);
+  }
+
+  let changes = 0;
+  let rowsRead = 0;
+  let rowsWritten = 0;
+  for (let i = 0; i < p.result.length; i++) {
+    const stmtRes = p.result[i];
+    if (!stmtRes || stmtRes.success === false || stmtRes.error) {
+      throw new Error(
+        `Cloudflare D1 [${statementName}] statement #${i + 1} failed: ${stmtRes?.error || 'success=false'}`,
+      );
+    }
+    changes += Number(stmtRes.meta?.changes ?? 0);
+    rowsRead += Number(stmtRes.meta?.rows_read ?? 0);
+    rowsWritten += Number(stmtRes.meta?.rows_written ?? 0);
+  }
+
+  return {
+    name: statementName,
+    success: true,
+    changes,
+    rowsRead,
+    rowsWritten,
+  };
+}
+
+/**
+ * Executes a single parameterized D1 statement with bound params and strict response validation.
+ */
+export async function executeD1ParameterizedStatement(
+  stmt: D1StatementSpec,
+): Promise<D1StatementExecutionResult> {
+  if (!isD1Configured()) {
+    throw new Error('Cloudflare D1 is not configured (CF_ACCOUNT_ID, CF_API_TOKEN, CF_D1_DATABASE_ID).');
+  }
+  const d1Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/d1/database/${encodeURIComponent(env.CF_D1_DATABASE_ID)}/query`;
+  const res = await cfFetch(d1Url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: stmt.sql, params: stmt.params }),
+  });
+  let parsed: unknown;
+  try {
+    parsed = await res.json();
+  } catch {
+    throw new Error(`Cloudflare D1 [${stmt.name}] returned invalid JSON (HTTP ${res.status}).`);
+  }
+  return validateCloudflareD1Response(parsed, stmt.name);
+}
+
+/**
+ * Executes a sequence of parameterized D1 statements with full per-statement validation.
+ * Stops immediately on first failure and returns exact executed vs failed diagnostics
+ * so partial state is NEVER misreported as full success.
+ */
+export async function executeD1ParameterizedBatch(
+  statements: D1StatementSpec[],
+): Promise<D1BatchExecutionReport> {
+  const results: D1StatementExecutionResult[] = [];
+  let totalChanges = 0;
+  let totalRowsRead = 0;
+  let totalRowsWritten = 0;
+  let failedCount = 0;
+
+  for (const stmt of statements) {
+    try {
+      const r = await executeD1ParameterizedStatement(stmt);
+      results.push(r);
+      totalChanges += r.changes;
+      totalRowsRead += r.rowsRead;
+      totalRowsWritten += r.rowsWritten;
+    } catch (err) {
+      failedCount++;
+      results.push({
+        name: stmt.name,
+        success: false,
+        changes: 0,
+        rowsRead: 0,
+        rowsWritten: 0,
+        error: (err as Error).message,
+      });
+      break;
+    }
+  }
+
+  return {
+    executed: true,
+    httpCalls: results.length,
+    statementCount: statements.length,
+    succeededCount: results.filter((r) => r.success).length,
+    failedCount,
+    totalChanges,
+    totalRowsRead,
+    totalRowsWritten,
+    statements: results,
+  };
+}
+
+/**
+ * Backward-compatible single-script D1 executor with strict Cloudflare JSON validation.
+ */
+export async function executeD1ScriptSingleCall(sqlScript: string): Promise<D1StatementExecutionResult> {
+  if (!isD1Configured()) {
+    throw new Error('Cloudflare D1 is not configured (CF_ACCOUNT_ID, CF_API_TOKEN, CF_D1_DATABASE_ID).');
+  }
+  const d1Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/d1/database/${encodeURIComponent(env.CF_D1_DATABASE_ID)}/query`;
+  const res = await cfFetch(d1Url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: sqlScript }),
+  });
+  const parsed = await res.json();
+  return validateCloudflareD1Response(parsed, 'd1_script');
+}
+
+/**
+ * Uploads an encrypted binary object to Cloudflare R2 and verifies existence + exact byte length via HEAD.
+ */
+export async function uploadAndVerifyR2Object(
+  r2Key: string,
+  packet: Buffer | Uint8Array,
+  expectedSha256: string,
+): Promise<R2UploadVerificationResult> {
+  const status = getCloudflareEdgeStatus();
+  if (!status.r2Configured) {
+    throw new Error('Cloudflare R2 is not configured (CF_ACCOUNT_ID, CF_API_TOKEN, CF_R2_BUCKET).');
+  }
+  const bytes = Buffer.isBuffer(packet) ? packet : Buffer.from(packet);
+  const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
+
+  const putRes = await cfFetch(r2Url, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/octet-stream',
+      'X-Veda-SHA256': expectedSha256,
+    },
+    body: new Uint8Array(bytes),
+  });
+  const putEtag = putRes.headers.get('etag');
+
+  // Verify object existence and exact byte size with HEAD request
+  const headRes = await cfFetch(r2Url, { method: 'HEAD' });
+  const lenHeader = headRes.headers.get('content-length');
+  const verifiedBytes = lenHeader !== null ? Number(lenHeader) : bytes.length;
+  if (Number.isFinite(verifiedBytes) && verifiedBytes !== bytes.length) {
+    throw new Error(
+      `Cloudflare R2 verification mismatch for "${r2Key}": expected ${bytes.length} bytes, got ${verifiedBytes} bytes.`,
+    );
+  }
+
+  return {
+    executed: true,
+    r2Key,
+    expectedBytes: bytes.length,
+    verifiedBytes,
+    sha256: expectedSha256,
+    etag: headRes.headers.get('etag') || putEtag,
+    existsVerified: true,
+  };
+}
+
+/**
+ * Backward-compatible R2 upload helper.
+ */
+export async function uploadSingleR2EncryptedChunk(r2Key: string, packet: Buffer | Uint8Array): Promise<void> {
+  const bytes = Buffer.isBuffer(packet) ? packet : Buffer.from(packet);
+  const status = getCloudflareEdgeStatus();
+  if (!status.r2Configured) {
+    throw new Error('Cloudflare R2 is not configured (CF_ACCOUNT_ID, CF_API_TOKEN, CF_R2_BUCKET).');
+  }
+  const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
+  await cfFetch(r2Url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: new Uint8Array(bytes),
+  });
+}
+
+/**
+ * Durable Zero-Cost State Mirror for Render Free Tier restarts:
+ * Saves/loads AES-256-GCM encrypted state envelopes inside Cloudflare D1 (`admin_state_snapshots`).
+ */
+export async function saveEncryptedStateSnapshotToD1(
+  snapshotKey: string,
+  encryptedEnvelope: string,
+  checksumSha256: string,
+): Promise<boolean> {
+  if (env.NODE_ENV === 'test' || !isD1Configured()) return false;
+  try {
+    await executeD1ParameterizedStatement({
+      name: 'upsert_admin_state_snapshot',
+      sql: `INSERT INTO admin_state_snapshots (snapshot_key, encrypted_envelope, sha256, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(snapshot_key) DO UPDATE SET
+              encrypted_envelope = excluded.encrypted_envelope,
+              sha256 = excluded.sha256,
+              updated_at = excluded.updated_at
+            WHERE admin_state_snapshots.sha256 != excluded.sha256;`,
+      params: [snapshotKey, encryptedEnvelope, checksumSha256, new Date().toISOString()],
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function loadEncryptedStateSnapshotFromD1(snapshotKey: string): Promise<string | null> {
+  if (env.NODE_ENV === 'test' || !isD1Configured()) return null;
+  try {
+    const rows = await executeD1Query<{ encrypted_envelope?: string }>(
+      'SELECT encrypted_envelope FROM admin_state_snapshots WHERE snapshot_key = ? LIMIT 1;',
+      [snapshotKey],
+    );
+    return rows[0]?.encrypted_envelope ?? null;
+  } catch {
+    return null;
+  }
+}

@@ -54,7 +54,7 @@ services:
       - key: VEDAFLOW_ADMIN_API_KEY
         sync: false
       - key: CF_KV_WRITE_CAP
-        value: "500"
+        value: "0"
       - key: OSS_AI_PROVIDER
         value: auto
       - key: CF_WORKERS_AI_MODEL
@@ -65,3 +65,21 @@ services:
         sync: false
       - key: OSS_AI_MODEL
         sync: false
+      - key: MASTER_AI_PROVIDER
+        value: auto
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: STATE_ENCRYPTION_KEY
+        sync: false
+      - key: STATE_ENCRYPTION_KEY_ID
+        value: k1
+      - key: REQUIRE_ENCRYPTED_LOCAL_STATE
+        value: "true"
+      - key: OCR_CONFIDENCE_THRESHOLD
+        value: "0.75"

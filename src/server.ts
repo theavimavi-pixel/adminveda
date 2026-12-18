@@ -1,7 +1,8 @@
-import { runThreeAgentPipeline } from './services/masterScriptureAgent';
 import { createBiometricAuthRouter } from './routes/biometricAuth';
 import { createBookVaultRouter } from './routes/bookVault';
 import { createVedaCipherSyncRouter } from './routes/vedaCipherSync';
+import { createEnterpriseControlRouter } from './routes/enterpriseControl';
+import { createMainAlignedRouter } from './routes/mainAligned';
 import { createReviewRouter } from './routes/review';
 import { createSearchRouter } from './routes/search';
 import crypto from 'node:crypto';
@@ -196,14 +197,6 @@ export function createFounderAdminApp(options?: { dataDir?: string }) {
       next();
       return;
     }
-    if (env.PROXY_SECRET) {
-      const given = Buffer.from(req.get('x-proxy-secret') ?? '');
-      const want = Buffer.from(env.PROXY_SECRET);
-      if (given.length === want.length && crypto.timingSafeEqual(given, want)) {
-        next();
-        return;
-      }
-    }
     const origin = req.get('origin');
     const site = req.get('sec-fetch-site');
     const ok = origin
@@ -219,6 +212,8 @@ export function createFounderAdminApp(options?: { dataDir?: string }) {
   // Big payloads only where they are needed; everything else is capped at 1 MB.
   app.use('/api/vedapack', express.json({ limit: '50mb' }));
   app.use('/api/vedacipher', express.json({ limit: '50mb' }));
+  app.use('/api/enterprise', express.json({ limit: '50mb' }));
+  app.use('/api/main-aligned', express.json({ limit: '50mb' }));
   app.use(express.json({ limit: '1mb' }));
 
   // Brute-force protection: 10 failed logins / 15 min / IP (successful logins do not count).
@@ -264,13 +259,18 @@ export function createFounderAdminApp(options?: { dataDir?: string }) {
   app.use('/api/bookvault/review', requireFounderAuth, createReviewRouter(store, env.VEDAPACK_SECRET_KEY));
   app.use('/api/bookvault', requireFounderAuth, createBookVaultRouter(env.VEDAPACK_SECRET_KEY, (b, n, m) => googleService.extractTextFromBuffer(b, n, m)));
   app.use('/api/vedacipher', requireFounderAuth, createVedaCipherSyncRouter(googleService, store));
+  const { router: enterpriseRouter } = createEnterpriseControlRouter(store, options?.dataDir);
+  app.use('/api/enterprise', requireFounderAuth, enterpriseRouter);
+  const { router: mainAlignedRouter } = createMainAlignedRouter(googleService, store, options?.dataDir);
+  app.use('/api/main-aligned', requireFounderAuth, mainAlignedRouter);
 
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
       service: 'vedaflow-founder-admin',
       vedaPackVersion: 2,
-      featuresCount: 10,
+      version: '3.1.0-enterprise',
+      featuresCount: 16,
       node: process.version,
     });
   });
@@ -792,29 +792,6 @@ app.use('/api/auth/biometric', createBiometricAuthRouter(store, options?.dataDir
   });
 
   // Never leak internals: body-parser / multer errors keep their 4xx status, everything else is a bare 500.
-
-  app.post('/api/master-intelligence/pipeline', requireFounderAuth, async (req, res) => {
-    try {
-      const result = await runThreeAgentPipeline({
-        bookId: String(req.body?.bookId ?? 'granth'),
-        bookTitle: String(req.body?.bookTitle ?? 'Sanatan Granth'),
-        shlokas: Array.isArray(req.body?.shlokas) ? req.body.shlokas : [],
-        useOpenSourceAgent: Boolean(req.body?.useOpenSourceAgent),
-        ossTask: req.body?.ossTask,
-      });
-      res.json(result);
-    } catch (err) {
-      res.status(400).json({ error: (err as Error).message });
-    }
-  });
-
-  app.post('/api/master-intelligence/approve', requireFounderAuth, (req, res) => {
-    const uid = String(req.body?.uid ?? '');
-    const fields = (req.body?.fields && typeof req.body.fields === 'object') ? req.body.fields : {};
-    store.appendAudit('FIELD_APPROVAL_UPDATED', env.FOUNDER_EMAIL, 'UID ' + uid + ' approved fields: ' + Object.keys(fields).join(','));
-    res.json({ ok: true, uid, fields, approvedAt: new Date().toISOString() });
-  });
-
   app.use((err: Error & { status?: number }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const status = err.status && err.status >= 400 && err.status < 500 ? err.status : 500;
     res.status(status).json({ error: status === 500 ? 'Internal server error' : 'Bad request' });

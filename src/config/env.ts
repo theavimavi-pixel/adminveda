@@ -1,4 +1,7 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -55,7 +58,7 @@ const envSchema = z.object({
   CF_KV_NAMESPACE_ID: z.string().optional().default(''),
   CF_D1_DATABASE_ID: z.string().optional().default(''),
   // Protects Cloudflare Free Tier KV 1,000 writes/day limit (0 = D1 blind-index + R2 only)
-  CF_KV_WRITE_CAP: z.coerce.number().int().min(0).max(10000).default(500),
+  CF_KV_WRITE_CAP: z.coerce.number().int().min(0).max(10000).default(0),
 
   // Open-Source Lightweight AI Agent (Pre-Sync Matra Repair + Hindi/English Bhavarth Extraction)
   // Strictly Open-Source only (NO Gemini / NO OpenAI GPT). ₹0 Instant Matra Agent always works offline.
@@ -66,6 +69,39 @@ const envSchema = z.object({
   OSS_AI_API_KEY: z.string().optional().default(''),
   OSS_AI_MODEL: z.string().optional().default(''),
   CF_WORKERS_AI_MODEL: z.string().optional().default('@cf/qwen/qwen2.5-7b-instruct-fp8'),
+
+  // Admin Master Agent Dual AI Assist (OpenAI + Groq — BOTH OPEN for Founder API Keys)
+  MASTER_AI_PROVIDER: z.enum(['auto', 'groq', 'openai', 'disabled']).default('auto'),
+  GROQ_API_KEY: z.string().optional().default(''),
+  GROQ_BASE_URL: z.string().optional().default('https://api.groq.com/openai/v1'),
+  GROQ_MODEL: z.string().optional().default('llama-3.3-70b-versatile'),
+  GROQ_FALLBACK_MODEL: z.string().optional().default('llama-3.1-8b-instant'),
+  OPENAI_API_KEY: z.string().optional().default(''),
+  OPENAI_BASE_URL: z.string().optional().default('https://api.openai.com/v1'),
+  OPENAI_MODEL: z.string().optional().default('gpt-4o-mini'),
+  OPENAI_FALLBACK_MODEL: z.string().optional().default('gpt-4.1-mini'),
+
+  // Enterprise Control Center AI Budget Gate (DISABLED by default; zero automatic paid fallback)
+  ENTERPRISE_AI_BUDGET_ENABLED: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
+  ENTERPRISE_AI_MAX_CALLS_PER_JOB: z.coerce.number().int().min(1).max(200).default(20),
+  ENTERPRISE_SECOND_APPROVER_REQUIRED: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false'),
+
+  // v3.1 Non-AI Enterprise Security, OCR & Storage Hardening
+  STATE_ENCRYPTION_KEY: z.string().optional().default(''),
+  STATE_ENCRYPTION_KEY_PREVIOUS: z.string().optional().default(''),
+  STATE_ENCRYPTION_KEY_ID: z.string().optional().default('k1'),
+  REQUIRE_ENCRYPTED_LOCAL_STATE: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false'),
+  OCR_CONFIDENCE_THRESHOLD: z.coerce.number().min(0.1).max(1).default(0.75),
+  MAX_PASSAGES_PER_BATCH: z.coerce.number().int().min(1).max(200).default(25),
 
   DEMO_MODE: z
     .string()

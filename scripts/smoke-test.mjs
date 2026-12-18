@@ -21,3 +21,6 @@ await check("PWA Manifest", "/manifest.webmanifest", [200]);
 await check("Service Worker", "/sw.js", [200]);
 await check("Migration Export Auth Guard", "/api/local-migration/export", [401]);
 await check("Book Vault Review Auth Guard", "/api/bookvault/review", [401]);
+await check("Enterprise Telemetry Auth Guard", "/api/enterprise/telemetry", [401]);
+await check("Enterprise Agents Auth Guard", "/api/enterprise/agents", [401]);
+await check("Main-Aligned Studio Auth Guard", "/api/main-aligned/status", [401]);

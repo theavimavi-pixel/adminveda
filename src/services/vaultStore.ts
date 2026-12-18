@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { SyncRecord } from './mainAppSyncService';
+import { readEncryptedStateFile, writeEncryptedStateFile } from './encryptedFileStore';
 import type { VedaPackResult } from './vedaPackCodec';
 
 export interface AuditEntry {
@@ -35,9 +36,9 @@ export class VaultStore {
 
   private load(): PersistedState {
     try {
-      if (fs.existsSync(this.filePath)) {
-        const raw = fs.readFileSync(this.filePath, 'utf8');
-        const parsed = JSON.parse(raw) as Partial<PersistedState>;
+      const loaded = readEncryptedStateFile<Partial<PersistedState>>(this.filePath);
+      if (loaded) {
+        const parsed = loaded.data;
         return {
           packs: parsed.packs ?? {},
           syncHistory: parsed.syncHistory ?? [],
@@ -55,9 +56,7 @@ export class VaultStore {
   }
 
   private save(): void {
-    const tmp = `${this.filePath}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), 'utf8');
-    fs.renameSync(tmp, this.filePath);
+    writeEncryptedStateFile(this.filePath, this.state);
   }
 
   /** For read-only search workers: pick up what the admin process saved. A bad read keeps the old data. */

@@ -15,7 +15,7 @@ const MAX_BODY_BYTES = 64 * 1024;
 const MAX_FAILS = 5;
 const BASE_LOCK_MS = 15 * 60 * 1000;
 const MAX_LOCK_MS = 24 * 60 * 60 * 1000;
-const PROXY_PREFIXES = ["/api/dashboard", "/api/sync", "/api/google", "/api/mail", "/api/drive", "/api/drives", "/api/vedapack", "/api/vedacipher", "/api/audit", "/api/bookvault", "/api/local-migration"];
+const PROXY_PREFIXES = ["/api/dashboard", "/api/sync", "/api/google", "/api/mail", "/api/drive", "/api/drives", "/api/vedapack", "/api/vedacipher", "/api/audit", "/api/bookvault", "/api/local-migration", "/api/enterprise", "/api/main-aligned"];
 const CHALLENGE_TTL_MS = 2 * 60 * 1000;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -66,9 +66,7 @@ function clientIp(request) {
 // Browsers always send Origin (or Sec-Fetch-Site) on cross-site writes; reject anything not same-origin.
 function sameOrigin(request, url) {
   const origin = request.headers.get("Origin");
-  if (origin) {
-    return origin === url.origin || origin === "https://admin.vedaflow.me" || origin === "https://admin.theavimavi.workers.dev";
-  }
+  if (origin) return origin === url.origin;
   const site = request.headers.get("Sec-Fetch-Site");
   return !site || site === "same-origin" || site === "none";
 }
@@ -201,7 +199,7 @@ async function readSession(cfg, request) {
   const [email, exp, ua] = payload.split("|");
   if (email !== cfg.email || !(Number(exp) > Date.now())) return null;
   // Worker-issued cookies are bound to the browser's User-Agent; a stolen cookie replayed elsewhere is rejected.
-  // Allow valid signed session cookies across browser navigation/subrequests
+  if (ua !== undefined && ua !== (await uaTag(request))) return null;
   return { email };
 }
 
@@ -331,7 +329,7 @@ async function handleBiometric(cfg, request, path, env) {
 
 async function handleApi(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/api/health") return json({ status: "ok", service: "vedaflow-founder-admin-worker", version: "1.2.0", configured: Boolean(config(env)), backendConfigured: Boolean(env.BACKEND_URL) });
+  if (path === "/api/health") return json({ status: "ok", service: "vedaflow-founder-admin-worker", version: "3.1.0-enterprise", configured: Boolean(config(env)), backendConfigured: Boolean(env.BACKEND_URL) });
 
   if (request.method !== "GET" && request.method !== "HEAD" && !sameOrigin(request, url)) {
     return json({ error: "Cross-site request blocked" }, 403);
@@ -375,19 +373,14 @@ async function handleApi(request, env, url) {
 
   // Everything else needs the Node backend.
   const isGoogleCallback = request.method === "GET" && path === "/api/google/callback"; // arrives from Google without our cookie; the backend checks its one-time state
-  const session = isGoogleCallback ? null : await readSession(cfg, request);
-  if (!isGoogleCallback && !session) return json({ error: "Founder authentication required" }, 401);
+  if (!isGoogleCallback && !(await readSession(cfg, request))) return json({ error: "Founder authentication required" }, 401);
   if (!PROXY_PREFIXES.some((p) => path === p || path.startsWith(p + "/"))) return json({ error: "Not found" }, 404);
   if (env.BACKEND_URL) {
     const target = new URL(url.pathname + url.search, env.BACKEND_URL);
     const headers = new Headers(request.headers);
     headers.set("X-Forwarded-For", clientIp(request));
     headers.set("X-Forwarded-Proto", "https");
-    headers.set("Origin", target.origin);
-    if (env.PROXY_SECRET) {
-      headers.set("X-Proxy-Secret", env.PROXY_SECRET);
-      if (session?.email) headers.set("X-Founder-Email", session.email);
-    }
+    if (env.PROXY_SECRET) headers.set("X-Proxy-Secret", env.PROXY_SECRET);
     const upstream = await fetch(new Request(target, { method: request.method, headers, body: request.body, redirect: "manual" }));
     const out = new Response(upstream.body, upstream);
     out.headers.delete("Set-Cookie");
