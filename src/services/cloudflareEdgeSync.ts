@@ -986,7 +986,7 @@ export async function executeD1ParameterizedBatch(
         changes: 0,
         rowsRead: 0,
         rowsWritten: 0,
-        error: (err as Error).message,
+        error: `${stmt.name} [${stmt.sql.slice(0, 120).replace(/\s+/g, " ")}]: ${(err as Error).message}`,
       });
       break;
     }
