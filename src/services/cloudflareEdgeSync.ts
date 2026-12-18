@@ -65,6 +65,27 @@ export function getCloudflareEdgeStatus() {
   };
 }
 
+
+async function r2ProxyFetch(
+  r2Key: string,
+  init: { method: "PUT" | "HEAD" | "GET" | "DELETE"; headers?: Record<string, string>; body?: BodyInit }
+): Promise<Response> {
+  const base = (process.env.CF_R2_PROXY_URL || "").trim().replace(/\/+$/, "");
+  const key = (process.env.CF_R2_PROXY_TOKEN || "").trim();
+  if (!base || !key) throw new Error("Missing CF_R2_PROXY_URL or CF_R2_PROXY_TOKEN");
+  const encodedKey = r2Key.split("/").map(encodeURIComponent).join("/");
+  const res = await fetch(`${base}/${encodedKey}`, {
+    method: init.method,
+    headers: { "x-r2-key": key, ...(init.headers || {}) },
+    body: init.method === "PUT" ? init.body : undefined,
+  });
+  if (!res.ok && init.method !== "HEAD") {
+    const txt = await res.text().catch(() => "");
+    throw new Error(`R2 proxy ${init.method} failed (${res.status}): ${txt.slice(0, 200)}`);
+  }
+  return res;
+}
+
 async function cfFetch(url: string, init: RequestInit): Promise<Response> {
   const res = await fetch(url, {
     ...init,
@@ -158,12 +179,7 @@ export async function pushBookToCloudflareEdge(params: {
     encryptedBytes += encryptedPacket.length;
 
     if (!dryRun) {
-      const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(chunk.r2Key)}`;
-      await cfFetch(r2Url, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/octet-stream' },
-        body: new Uint8Array(encryptedPacket),
-      });
+await r2ProxyFetch(chunk.r2Key, { method: "PUT", headers: { "Content-Type": 'application/octet-stream' }, body: new Uint8Array(encryptedPacket) });
       r2Uploaded++;
     }
 
@@ -469,12 +485,7 @@ export async function syncDeityToCloudflareEdge(params: {
   const preset = DEITY_PRESETS.find((p) => p.deityId === safeId);
 
   // 1. Upload HD image binary to Cloudflare R2 (10 GB storage, 10M reads/mo, $0 egress)
-  const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-  await cfFetch(r2Url, {
-    method: 'PUT',
-    headers: { 'Content-Type': contentType },
-    body: new Uint8Array(params.buffer),
-  });
+await r2ProxyFetch(r2Key, { method: "PUT", headers: { "Content-Type": contentType }, body: new Uint8Array(params.buffer) });
 
   // 2. Save fast lookup metadata + auto-match keywords in Cloudflare D1 (5M reads/day free)
   await ensureDeityTableInD1();
@@ -567,8 +578,7 @@ export async function deleteDeityFromEdge(deityId: string): Promise<{ deleted: b
   await executeD1Query(`DELETE FROM deity_assets WHERE deity_id = ?;`, [safeId]);
 
   if (r2Key && status.r2Configured) {
-    const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-    await cfFetch(r2Url, { method: 'DELETE' }).catch(() => undefined);
+await r2ProxyFetch(r2Key, { method: "DELETE" }).catch(() => undefined);
   }
   return { deleted: true };
 }
@@ -630,8 +640,7 @@ export async function readEdgeBookChunkFromR2(bookId: string, chunkIndex = 0) {
   const safeId = String(bookId).toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
   const partNum = String(Math.max(0, Math.floor(chunkIndex)) + 1).padStart(4, '0');
   const r2Key = `books/${safeId}/chunk-${partNum}.vc1`;
-  const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-  const res = await cfFetch(r2Url, { method: 'GET' });
+const res = await r2ProxyFetch(r2Key, { method: "GET" });
   const buf = Buffer.from(await res.arrayBuffer());
   const keyRing = { [env.VEDA_ACTIVE_KEY_ID || 'k1']: env.VEDA_MASTER_KEY.trim(), k1: env.VEDA_MASTER_KEY.trim() };
   return decryptChunk<{
@@ -665,10 +674,7 @@ export async function deleteEdgeBookFromCloudflare(bookId: string): Promise<{ de
     for (let idx = 0; idx < totalChunks; idx++) {
       const partNum = String(idx + 1).padStart(4, '0');
       const r2Key = `books/${safeId}/chunk-${partNum}.vc1`;
-      const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-      await cfFetch(r2Url, { method: 'DELETE' })
-        .then(() => { chunksDeleted++; })
-        .catch(() => undefined);
+await r2ProxyFetch(r2Key, { method: "DELETE" }).catch(() => undefined);
     }
   }
   return { deleted: true, chunksDeleted };
@@ -778,9 +784,8 @@ export async function readAiCacheItemFromD1(cacheKey: string): Promise<{
   let fullAnswer = row.answer || '';
   if (fullAnswer.startsWith('r2ref:') && env.CF_R2_BUCKET) {
     const r2Key = fullAnswer.slice('r2ref:'.length).trim();
-    const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
     try {
-      const res = await cfFetch(r2Url, { method: 'GET' });
+      const res = await r2ProxyFetch(r2Key, { method: "GET" });
       fullAnswer = await res.text();
     } catch {}
   }
@@ -813,8 +818,7 @@ export async function deleteAiCacheItemFromD1(cacheKey: string): Promise<{ delet
     const ans = rows[0]?.answer || '';
     if (ans.startsWith('r2ref:') && env.CF_R2_BUCKET) {
       const r2Key = ans.slice('r2ref:'.length).trim();
-      const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-      await cfFetch(r2Url, { method: 'DELETE' }).catch(() => undefined);
+await r2ProxyFetch(r2Key, { method: "DELETE" }).catch(() => undefined);
     }
   } catch {}
 
@@ -1031,20 +1035,11 @@ export async function uploadAndVerifyR2Object(
     throw new Error('Cloudflare R2 is not configured (CF_ACCOUNT_ID, CF_API_TOKEN, CF_R2_BUCKET).');
   }
   const bytes = Buffer.isBuffer(packet) ? packet : Buffer.from(packet);
-  const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-
-  const putRes = await cfFetch(r2Url, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/octet-stream',
-      'X-Veda-SHA256': expectedSha256,
-    },
-    body: new Uint8Array(bytes),
-  });
+const putRes = await r2ProxyFetch(r2Key, { method: "PUT", headers: { "Content-Type": 'application/octet-stream', "X-Veda-SHA256": expectedSha256 }, body: new Uint8Array(bytes) });
   const putEtag = putRes.headers.get('etag');
 
   // Verify object existence and exact byte size with HEAD request
-  const headRes = await cfFetch(r2Url, { method: 'HEAD' });
+  const headRes = await r2ProxyFetch(r2Key, { method: "HEAD" });
   const lenHeader = headRes.headers.get('content-length');
   const verifiedBytes = lenHeader !== null ? Number(lenHeader) : bytes.length;
   if (Number.isFinite(verifiedBytes) && verifiedBytes !== bytes.length) {
@@ -1073,12 +1068,7 @@ export async function uploadSingleR2EncryptedChunk(r2Key: string, packet: Buffer
   if (!status.r2Configured) {
     throw new Error('Cloudflare R2 is not configured (CF_ACCOUNT_ID, CF_API_TOKEN, CF_R2_BUCKET).');
   }
-  const r2Url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/r2/buckets/${encodeURIComponent(env.CF_R2_BUCKET)}/objects/${encodeURIComponent(r2Key)}`;
-  await cfFetch(r2Url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/octet-stream' },
-    body: new Uint8Array(bytes),
-  });
+await r2ProxyFetch(r2Key, { method: "PUT", headers: { "Content-Type": 'application/octet-stream' }, body: new Uint8Array(bytes) });
 }
 
 /**
