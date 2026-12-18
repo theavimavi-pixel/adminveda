@@ -92,6 +92,14 @@ function buildProviderChain(requested) {
     const pref = requested && requested !== 'auto' ? requested : env_1.env.MASTER_AI_PROVIDER;
     if (pref === 'disabled')
         return [];
+    const geminiEntry = (env_1.env.GEMINI_API_KEY || '').trim()
+        ? {
+            provider: 'gemini',
+            baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+            apiKey: (env_1.env.GEMINI_API_KEY || '').trim(),
+            models: [...new Set([(env_1.env.GEMINI_MODEL || '').trim() || 'gemini-3.8-flash', (env_1.env.GEMINI_FALLBACK_MODEL || '').trim() || 'gemini-3.5-flash'])],
+        }
+        : null;
     const groqEntry = env_1.env.GROQ_API_KEY.trim()
         ? {
             provider: 'groq',
@@ -109,11 +117,11 @@ function buildProviderChain(requested) {
         }
         : null;
     if (pref === 'groq')
-        return [groqEntry, openaiEntry].filter((x) => Boolean(x));
+        return [geminiEntry, groqEntry, openaiEntry].filter((x) => Boolean(x));
     if (pref === 'openai')
         return [openaiEntry, groqEntry].filter((x) => Boolean(x));
     // auto: Groq first (fast millisecond-class LPU inference), automatic fallback to OpenAI
-    return [groqEntry, openaiEntry].filter((x) => Boolean(x));
+    return [geminiEntry, groqEntry, openaiEntry].filter((x) => Boolean(x));
 }
 /**
  * Assists the Admin Master Agent using OpenAI or Groq to format a passage into the

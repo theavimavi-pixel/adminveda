@@ -161,9 +161,18 @@ async function callOpenAiCompatible(params: {
 
 function buildProviderChain(
   requested?: MasterAiProviderPreference,
-): Array<{ provider: 'groq' | 'openai'; baseUrl: string; apiKey: string; models: string[] }> {
+): Array<{ provider: 'gemini' | 'groq' | 'openai'; baseUrl: string; apiKey: string; models: string[] }> {
   const pref = requested && requested !== 'auto' ? requested : env.MASTER_AI_PROVIDER;
   if (pref === 'disabled') return [];
+
+  const geminiEntry = (env.GEMINI_API_KEY || '').trim()
+    ? {
+        provider: 'gemini' as const,
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        apiKey: (env.GEMINI_API_KEY || '').trim(),
+        models: [...new Set([(env.GEMINI_MODEL || '').trim() || 'gemini-3.8-flash', (env.GEMINI_FALLBACK_MODEL || '').trim() || 'gemini-3.5-flash'])],
+      }
+    : null;
 
   const groqEntry = env.GROQ_API_KEY.trim()
     ? {
@@ -183,10 +192,10 @@ function buildProviderChain(
       }
     : null;
 
-  if (pref === 'groq') return [groqEntry, openaiEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  if (pref === 'groq') return [geminiEntry, groqEntry, openaiEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
   if (pref === 'openai') return [openaiEntry, groqEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
   // auto: Groq first (fast millisecond-class LPU inference), automatic fallback to OpenAI
-  return [groqEntry, openaiEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  return [geminiEntry, groqEntry, openaiEntry].filter((x): x is NonNullable<typeof x> => Boolean(x));
 }
 
 /**
