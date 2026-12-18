@@ -100,7 +100,11 @@ export class MainAppSyncService {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(url, { signal: controller.signal });
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; VedaFlowAdmin/3.1; +https://admin.vedaflow.me)',
+          'Accept': 'application/json',
+        }, signal: controller.signal });
       clearTimeout(timeout);
       return {
         reachable: res.ok,
